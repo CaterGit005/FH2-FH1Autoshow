@@ -490,7 +490,7 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     info.size             = sizeof info;
     info.name             = "GridCarMenu";
     info.version          = GRIDCARMENU_VERSION;
-    info.github_repo      = 'qiangqiang101/FH2-GridCarMenu';
+    info.github_repo      = "qiangqiang101/FH2-GridCarMenu";
     info.platform_version = FH2MOD_PLATFORM_VERSION;
     info.check_updates    = 1;
     info.description      = "Shows the Autoshow and My Cars as a grid of car tiles instead of a single row.";
