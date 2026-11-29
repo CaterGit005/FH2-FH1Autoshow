@@ -11,12 +11,13 @@ Extract this zip into your Azimuth folder (the one with azimuth.exe), so that
 you end up with:
 
     azimuth.exe
-    d3dcompiler_47.dll        FH2 Mod Platform
-    DWrite.dll                FH2 Mod Platform (the same file)
+    DWrite.dll                FH2 Mod Platform
     fh2-mods\GridCarMenu.dll
 
+The platform is DWrite.dll only, since Azimuth 1.0.3 no longer loads
+d3dcompiler_47.dll. One left from an older mod can stay; it's simply not used.
 If you already have a newer FH2 Mod Platform from another mod, keep the newer
-d3dcompiler_47.dll / DWrite.dll.
+DWrite.dll.
 
 Controls on the car pages
 -------------------------

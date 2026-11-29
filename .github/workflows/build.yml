@@ -60,7 +60,8 @@ jobs:
           set -euo pipefail
           mkdir -p dist/fh2-mods
           cp build/GridCarMenu.dll dist/fh2-mods/
-          cp build/fh2-mod-platform/d3dcompiler_47.dll build/fh2-mod-platform/DWrite.dll dist/
+          # The platform ships as DWrite.dll only: Azimuth 1.0.3 no longer loads d3dcompiler_47.dll.
+          cp build/fh2-mod-platform/DWrite.dll dist/
           cp packaging/README.txt dist/README-GridCarMenu.txt
           cp LICENSE dist/LICENSE-GridCarMenu.txt
           cp fh2-mod-platform/LICENSE dist/LICENSE-FH2ModPlatform.txt
