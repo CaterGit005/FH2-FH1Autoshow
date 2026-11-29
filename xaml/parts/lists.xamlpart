@@ -1,0 +1,14 @@
+<!-- The game's own ItemsSelector keeps the input and the selection; it is invisible. -->
+                                <local:ItemsSelector x:Name="List"
+                                                 Style="{StaticResource A_Style_Carousel6ItemList}"
+                                                 ItemsSource="{Binding Collection}"
+                                                 Tag="{StaticResource A_ControlTemplate_Control_CarSelectCarouselItem}"
+                                                 VerticalAlignment="Top"
+                                                 Width="100" Height="100" HorizontalAlignment="Left" Opacity="0" Focusable="False" IsTabStop="False" />
+                                <!-- What the player sees: a scrolling tile grid that follows the selector's selection. -->
+                                <local:CommonListBox x:Name="GridList"
+                                                 Style="{StaticResource GCM_Style_CarGridList}"
+                                                 ItemsSource="{Binding Items, ElementName=List}"
+                                                 SelectedIndex="{Binding SelectedIndex, ElementName=List, Mode=TwoWay}"
+                                                 VerticalAlignment="Top"
+                                                 Height="720" />
