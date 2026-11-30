@@ -535,8 +535,12 @@
                                                               ImageSource="{Binding ManufacturerIcon}"
                                                               Width="260" Height="120" Stretch="Uniform"
                                                               Margin="0,15" />
+                                            <!-- The special buttons' icon (the page's visual states set it). The game's icons (Buy_Cars /
+                                                 Rental / All_Cars _Main_Logo) are all 377x316: 143 px wide at 120 high, drawn 8 px wider. -->
                                             <local:FZMaterial x:Name="SpecialItemSideImage"
                                                               ImageSource="{StaticResource A_BitmapImage_Blank}"
+                                                              Width="151" Height="120" Stretch="Fill"
+                                                              Margin="0,15"
                                                               Visibility="Hidden"/>
                                             <local:FZMaterial VerticalAlignment="Bottom"
                                                               Style="{StaticResource A_Style_FZMaterial_Panel_Divider}"

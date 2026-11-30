@@ -30,7 +30,10 @@ GridCarMenu is a mod for the [FH2 Mod Platform](https://github.com/Trinculo54/fh
 - **Buy car / Rental cars buttons** in the race car picker get their own tile and their own first group.
 - The column cut off at the right edge shows there's more to scroll to, and tiles are made ahead while the menu is idle,
   so scrolling and LB / RB stay smooth.
-- The game's own text, so it follows the game's language. The price bands and decades are the mod's, in English.
+- **Favorite cars**: in My Cars, press A on a car and choose *Add as favorite* (or *Remove from favorites*). Favorites get
+  a heart on their tile, and My Cars' filter menu gets *Favorites*. They're kept in `fh2-mods\GridCarMenu.ini`.
+- **Unowned** in the Autoshow's filter menu, next to *Owned*: the cars you don't have in your garage.
+- The game's own text, so it follows the game's language. The price bands, decades and *Unowned* are the mod's, in English.
 
 ## Controls
 
@@ -59,8 +62,14 @@ To remove it, delete `fh2-mods\GridCarMenu.dll` (and `fh2-mods\GridCarMenu.ini`)
 
 ## Settings
 
-In the game: **Pause > MODS > YOUR MODS > GridCarMenu**. *Grid car menu* turns the mod off and on; the change takes
-effect the next time the game starts. The setting is kept in `fh2-mods\GridCarMenu.ini` (`Enabled=0` / `1`).
+In the game: **Pause > MODS > YOUR MODS > GridCarMenu**:
+
+- *Grid car menu* turns the mod off and on.
+- *Car pictures* shows each car on its tile from the *Front* (the game's carousel picture) or from the *Side* (the
+  picture the game's car menu showed large).
+
+Both take effect the next time the game starts. They're kept in `fh2-mods\GridCarMenu.ini` (`Enabled=0` / `1`,
+`Picture=0` front / `1` side).
 
 ## Compatibility
 

@@ -31,10 +31,10 @@
                             <ControlTemplate.Resources>
 <Storyboard x:Key="GCM_SelectStory">
                 <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" Storyboard.TargetName="ScaledContainer">
-                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.045"/>
+                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.065"/>
                 </DoubleAnimationUsingKeyFrames>
                 <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" Storyboard.TargetName="ScaledContainer">
-                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.045"/>
+                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.065"/>
                 </DoubleAnimationUsingKeyFrames>
                 <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Opacity)" Storyboard.TargetName="FocusHighlight">
                     <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1"/>
@@ -55,8 +55,9 @@
             
             
                             </ControlTemplate.Resources>
-                            <Canvas x:Name="OuterContainer" Width="289" Height="218" Margin="8,7,8,7">
-                    <Grid x:Name="ScaledContainer" Width="289" Height="218" RenderTransformOrigin="0.5,0.5" local:ZPanel.ZOffset="0" ClipToBounds="False">
+                            <!-- 223 high in its 232 px row: the 9 px between rows is the gap between a group's columns too -->
+                            <Canvas x:Name="OuterContainer" Width="289" Height="223" Margin="8,4,8,5">
+                    <Grid x:Name="ScaledContainer" Width="289" Height="223" RenderTransformOrigin="0.5,0.5" local:ZPanel.ZOffset="0" ClipToBounds="False">
                         <Grid.RenderTransform>
                             <TransformGroup>
                                 <ScaleTransform/>
@@ -112,12 +113,25 @@
                             </StackPanel>
 
                             <Grid Grid.Row="2">
+                                <!-- "Purchase car" and "Rental cars": the game's icon for them (as on the page's left panel), in the
+                                     status icons' colour, instead of a car picture (they have no side one) -->
+                                <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Data_Bound/Anthem/CarSelect/Buy_Cars_Main_Logo.png"
+                                                  Color="#dc111111" Margin="0,4,0,8" MaxHeight="110" Stretch="Uniform"
+                                                  Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                                <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Data_Bound/Anthem/CarSelect/Rental_Main_Logo.png"
+                                                  Color="#dc111111" Margin="0,4,0,8" MaxHeight="110" Stretch="Uniform"
+                                                  Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
                                 <local:FZMaterial ImageSource="{Binding SmallThumbnail}"
+                                                  Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}"
                                                   Margin="8,0,8,2" MaxHeight="128"
                                                   HorizontalAlignment="Center"
                                                   Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
 
                                 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Margin="0,0,6,3">
+                                    <!-- A favorite car (GridCarMenu: My Cars' "Add as favorite"): a heart, in the other icons' colour -->
+                                    <Path Width="25" Height="25" Stretch="Uniform" Fill="#dc111111" Margin="0,0,2,0"
+                                          Visibility="{Binding FH2Mod_Text_GridCarMenu_Fav, Converter={StaticResource GCM_StringVis}, FallbackValue=Collapsed}"
+                                          Data="M17.0,13.0 L17.0,12.7 L17.3,11.7 L17.9,10.3 L19.0,8.7 L20.6,7.3 L22.7,6.4 L25.0,6.1 L27.4,6.5 L29.6,7.6 L31.4,9.4 L32.6,11.6 L33.0,14.0 L32.6,16.5 L31.4,18.9 L29.6,21.3 L27.4,23.5 L25.0,25.6 L22.7,27.6 L20.6,29.5 L19.0,31.3 L17.9,32.8 L17.3,34.0 L17.0,34.7 L17.0,35.0 L17.0,34.7 L16.7,34.0 L16.1,32.8 L15.0,31.3 L13.4,29.5 L11.3,27.6 L9.0,25.6 L6.6,23.5 L4.4,21.3 L2.6,18.9 L1.4,16.5 L1.0,14.0 L1.4,11.6 L2.6,9.4 L4.4,7.6 L6.6,6.5 L9.0,6.1 L11.3,6.4 L13.4,7.3 L15.0,8.7 L16.1,10.3 L16.7,11.7 L17.0,12.7 Z" />
                                     <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Star.png"
                                                       Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIcon}"
                                                       Visibility="{Binding IsRecommended, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />

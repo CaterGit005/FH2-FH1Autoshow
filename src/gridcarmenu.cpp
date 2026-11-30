@@ -6,6 +6,7 @@
 #include "fh2mod.h"
 #include "gamecore.hpp"
 #include "layout.hpp"
+#include "favorites.hpp"
 
 #include <windows.h>
 
@@ -37,6 +38,12 @@ bool read_enabled() {
     return GetPrivateProfileIntW(L"GridCarMenu", L"Enabled", 1, g_ini.c_str()) != 0;
 }
 
+// The car's picture on the tiles: 0 its SmallThumbnail (from the front, as the game's carousel shows), 1 its
+// BigThumbnail (from the side, as the game's big picture showed). Read as the page is set up: a restart changes it.
+int read_picture() {
+    return GetPrivateProfileIntW(L"GridCarMenu", L"Picture", 0, g_ini.c_str()) == 1 ? 1 : 0;
+}
+
 void write_enabled(bool on) {
     WritePrivateProfileStringW(L"GridCarMenu", L"Enabled", on ? L"1" : L"0", g_ini.c_str());
 }
@@ -61,6 +68,26 @@ void install_page() {
     if (!load_page(&data, &size)) {
         logf("the page is missing from the DLL; leaving the game's car menu alone");
         return;
+    }
+    // The side pictures: the tile's binding changed in a copy of the page.
+    std::string side;
+    if (read_picture() == 1) {
+        side.assign(static_cast<const char*>(data), size);
+        // The side picture has more room around the car than the front one: it's drawn larger (kSideScale, from its
+        // middle) in the same place, over the tile's empty space above and below it.
+        constexpr const char* kSideScale = "1.2";
+        const std::string from = "ImageSource=\"{Binding SmallThumbnail}\"";
+        const size_t at  = side.find(from);
+        const size_t end = at == std::string::npos ? at : side.find("/>", at);
+        if (end != std::string::npos) {
+            // ... and 12 px higher, clear of the status icons at the bottom right (the transform's translation applies after the scale).
+            side.replace(end, 2, std::string("RenderTransformOrigin=\"0.5,0.5\"><local:FZMaterial.RenderTransform><TransformGroup><ScaleTransform ScaleX=\"") +
+                                     kSideScale + "\" ScaleY=\"" + kSideScale +
+                                     "\" /><TranslateTransform Y=\"-12\" /></TransformGroup></local:FZMaterial.RenderTransform></local:FZMaterial>");
+            side.replace(at, from.size(), "ImageSource=\"{Binding BigThumbnail}\"");
+            data = side.data(), size = side.size();
+            logf("the tiles show the cars from the side");
+        }
     }
     if (g_api->set_file(g_mod, kPagePath, data, size))
         logf("replaced %s (%zu bytes)", kPagePath, size);
@@ -210,6 +237,9 @@ int get_selected_index(void* list) {
     release_obj(out);
     return idx;
 }
+
+// The car page that's open, or null (favorites.cpp makes its list again).
+void* car_page() { return g_page_obj && car_page_alive() ? g_page_obj : nullptr; }
 
 // Called on the UI thread (from the hooks above): sync on the grid's next Update, outside the change in progress.
 void request_sync() {
@@ -405,6 +435,7 @@ DWORD WINAPI hook_thread(LPVOID) {
         g_api->enable_hooks(g_mod, upd);
     if (p1 && p2) g_api->enable_hooks(g_mod, p1), g_api->enable_hooks(g_mod, p2);
     if (hooked) g_api->enable_hooks(g_mod, nullptr);   // the layout's hooks
+    gcm::favorites_install(base);
     return 0;
 }
 
@@ -540,6 +571,10 @@ void add_tab_texts(const FH2ModApi* api) {
 }
 
 void on_toggle(void*, const char* key, int value) {
+    if (std::strcmp(key, "Picture") == 0) {
+        WritePrivateProfileStringW(L"GridCarMenu", L"Picture", value == 1 ? L"1" : L"0", g_ini.c_str());
+        return;
+    }
     if (std::strcmp(key, "Grid") != 0) return;
     write_enabled(value != 0);
 }
@@ -574,12 +609,29 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     s.on_change     = on_toggle;
     api->add_setting(g_mod, &s);
 
+    if (enabled && api->api_version >= 9) {
+        static const char* const kPictures[] = {"Front", "Side"};
+        FH2Setting p{};
+        p.size          = sizeof p;
+        p.key           = "Picture";
+        p.label         = "Car pictures";
+        p.description   = "The picture of each car on the tiles: from the front, or from the side.";
+        p.kind          = FH2_SETTING_CHOICE;
+        p.choices       = kPictures;
+        p.choice_count  = 2;
+        p.value         = read_picture();
+        p.needs_restart = 1;
+        p.on_change     = on_toggle;
+        api->add_setting(g_mod, &p);
+    }
+
     if (enabled) {
         install_page();
         if (api->api_version >= 11) api->add_page_text(g_mod, "GridCarMenu_LongName", &long_name, nullptr);
         else logf("this FH2 Mod Platform (API %d) is too old for the group tabs and long names (they need API 11); "
                   "use the DWrite.dll that comes with GridCarMenu", api->api_version);
         add_tab_texts(api);
+        gcm::favorites_init(api, g_mod, g_ini.c_str(), &logf, &car_page);
         if (api->api_version >= 7)
             if (HANDLE t = CreateThread(nullptr, 0, hook_thread, nullptr, 0, nullptr)) CloseHandle(t);
     } else {

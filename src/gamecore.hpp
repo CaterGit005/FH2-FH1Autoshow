@@ -22,6 +22,10 @@ void release(void* obj);
 // reference the caller releases, or null.
 void* get_property(void* obj, const char* name);
 
+// The property `name` of obj's type, as {Binding Name} finds it (Type::FindProperty), or null. Cached per type and
+// name (`name` must be a string that stays put, such as a literal).
+unsigned char* find_descriptor(void* obj, const char* name);
+
 // What a boxed string holds: its text (a wchar_t* at +0x28, its length at +0x30).
 std::wstring boxed_string(void* boxed);
 

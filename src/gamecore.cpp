@@ -92,25 +92,28 @@ void* record_value(void* rec, const char* name) {
 }
 } // namespace
 
-void* get_property(void* obj, const char* name) {
+unsigned char* find_descriptor(void* obj, const char* name) {
     if (!obj) return nullptr;
-    using TypeFn   = void* (*)(void* self);
-    using FindFn   = unsigned char* (*)(void* type, void* name);
-    using GetterFn = void** (*)(void** out, void* desc, void* obj);
-    // The object's own (C++) properties first, as {Binding} does; then a database record's columns.
+    using TypeFn = void* (*)(void* self);
+    using FindFn = unsigned char* (*)(void* type, void* name);
     static struct { void* type; const char* name; unsigned char* desc; } seen[64];   // per type and name; desc null: none
     void* type = (*reinterpret_cast<TypeFn**>(obj))[3](obj);
-    if (type) {
-        unsigned char* desc = nullptr;
-        bool known          = false;
-        for (auto& e : seen)
-            if (e.type == type && e.name == name) { desc = e.desc, known = true; break; }
-        if (!known) {
-            GameString n(name);
-            desc = reinterpret_cast<FindFn>(g_base + 0x157FF60)(type, n.s);
-            for (auto& e : seen)
-                if (!e.type) { e = {type, name, desc}; break; }
-        }
+    if (!type) return nullptr;
+    for (auto& e : seen)
+        if (e.type == type && e.name == name) return e.desc;
+    GameString n(name);
+    unsigned char* desc = reinterpret_cast<FindFn>(g_base + 0x157FF60)(type, n.s);
+    for (auto& e : seen)
+        if (!e.type) { e = {type, name, desc}; break; }
+    return desc;
+}
+
+void* get_property(void* obj, const char* name) {
+    if (!obj) return nullptr;
+    using GetterFn = void** (*)(void** out, void* desc, void* obj);
+    // The object's own (C++) properties first, as {Binding} does; then a database record's columns.
+    {
+        unsigned char* desc = find_descriptor(obj, name);
         if (desc) {
             auto getter = *reinterpret_cast<GetterFn*>(desc + 0x28);
             void* out   = nullptr;
