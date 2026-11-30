@@ -3,7 +3,9 @@ GridCarMenu for Forza Horizon 2 (Azimuth)
 
 Shows the Autoshow (Buy Car), My Cars and the race car picker as a grid of car
 tiles grouped like Forza Horizon 6: each manufacturer, class, decade, price band
-or championship starts a new column, with a tab strip over the grid.
+or championship starts a new column, with a tab strip over the grid. The car
+you're driving has its own group, after Buy Car. A list that comes unsorted
+(some race car pickers) is sorted by manufacturer; X picks another sort.
 
 Install
 -------

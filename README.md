@@ -22,18 +22,21 @@ GridCarMenu is a mod for the [FH2 Mod Platform](https://github.com/Trinculo54/fh
   | Value | Price bands: under 10K, 10K – 25K, … 1M + (in My Cars, the car's value with its upgrades) |
   | Championship | One per championship |
 
-  Filters keep the grouping of the sort you chose.
+  Filters keep the grouping of the sort you chose. A car list that comes with no sort (some race car pickers) is sorted
+  by manufacturer; X still picks another sort.
 - **Group tabs** over the grid, in the game's own tab look, with the selected car's group highlighted. When all the
   groups fit, the strip shows every one of them.
 - **LB / RB jump to the previous / next group**, which lands at the left edge of the grid, as does *Jump to
   manufacturer*.
 - **Buy car / Rental cars buttons** in the race car picker get their own tile and their own first group.
+- **Current car**: the car you're driving gets its own group, right after Buy car, in My Cars and the race car picker.
 - The column cut off at the right edge shows there's more to scroll to, and tiles are made ahead while the menu is idle,
   so scrolling and LB / RB stay smooth.
 - **Favorite cars**: in My Cars, press A on a car and choose *Add as favorite* (or *Remove from favorites*). Favorites get
   a heart on their tile, and My Cars' filter menu gets *Favorites*. They're kept in `fh2-mods\GridCarMenu.ini`.
 - **Unowned** in the Autoshow's filter menu, next to *Owned*: the cars you don't have in your garage.
-- The game's own text, so it follows the game's language. The price bands, decades and *Unowned* are the mod's, in English.
+- The game's own text, so it follows the game's language. The price bands, decades, *Current car*,
+  *Other cars* and *Unowned* are the mod's, in English.
 
 ## Controls
 
