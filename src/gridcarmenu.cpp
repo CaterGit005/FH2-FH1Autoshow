@@ -105,8 +105,8 @@ void* g_brand_grid = nullptr;   // our CommonListBox "BrandGrid": the brand menu
 void* g_row_grid   = nullptr;   // our CommonListBox "CarRow": the cars of one brand, in a row
 void* volatile g_page_obj = nullptr; // the car page
 int g_applied_level = 0;        // the level the page shows now (the page text GridCarMenu_Level1)
-int g_cmd_select = 0;           // GridCarMenu.ini: the command id of A (enter a brand); 0 = not known yet (platform.log lists the ids pressed)
-int g_cmd_back   = 0;           // ... of B (back to the brands): not known yet (platform.log shows it); LB goes back meanwhile
+int g_cmd_select = 18;          // GridCarMenu.ini: the command id of A (enter a brand): 0x12 (platform.log of the car page); 0 turns it off
+int g_cmd_back   = 45;          // ... of B (back to the brands): 0x2D (the id B has on the game's popups); 0 turns it off
 int g_log_cmds   = 1;           // GridCarMenu.ini LogCommands: write the command ids pressed to platform.log
 volatile LONG g_force_idx    = -1;   // after a change of level: the car to focus in the new grid
 volatile LONG g_focus_frames = 0;    // frames left to keep asking for that
@@ -313,8 +313,8 @@ bool navigate_safe(int id) {
 bool dispatch_detour(void* element, int id, bool pressed) {
     if (element) {
         if (pressed) log_command(id, element);
-        // A and B go to the tile that has the focus, not to the page: the brand menu takes their ids from any element.
-        if ((element == g_page_obj || id == g_cmd_select || id == g_cmd_back) && brand_command(element, id, pressed)) return true;
+        // Only the car page's own commands: a popup over it (the car's colours, a menu) gets A and B too, and they are its.
+        if (element == g_page_obj && brand_command(element, id, pressed)) return true;
     }
     // The right stick's click (command 0x77) toggles the stats too, as its up and down do (the patched bindings, 0x42 /
     // 0x3E): a keyboard has no stick to push, and FH2 Mouse & Keyboard's right stick click key (V, or the middle mouse
@@ -575,8 +575,8 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
             api->add_page_text(g_mod, "GridCarMenu_Rec", &text_rec, nullptr);
             api->add_page_text(g_mod, "GridCarMenu_Level1", &text_level1, nullptr);
         }
-        g_cmd_select = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdSelect", 0, g_ini.c_str()));
-        g_cmd_back   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdBack", 0, g_ini.c_str()));
+        g_cmd_select = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdSelect", 18, g_ini.c_str()));
+        g_cmd_back   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdBack", 45, g_ini.c_str()));
         g_log_cmds   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"LogCommands", 1, g_ini.c_str()));
         if (api->api_version >= 7)
             if (HANDLE t = CreateThread(nullptr, 0, hook_thread, nullptr, 0, nullptr)) CloseHandle(t);

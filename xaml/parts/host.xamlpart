@@ -9,13 +9,13 @@
                                                  Margin="0,0,0,-100"
                                                  Width="100" Height="100" HorizontalAlignment="Left" Opacity="0" Focusable="False" IsTabStop="False" />
                             <!-- Level 0: the brands -->
-                            <Grid Margin="0,12,0,0" Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis_Inverse}}">
+                            <Grid Margin="0,480,0,0" Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis_Inverse}}">
                                 <local:CommonListBox x:Name="BrandGrid"
                                                      Style="{StaticResource GCM_Style_BrandGridList}"
                                                      ItemsSource="{Binding Items, ElementName=List}"
                                                      SelectedIndex="{Binding SelectedIndex, ElementName=List, Mode=TwoWay}"
                                                      VerticalAlignment="Top"
-                                                     Height="720" />
+                                                     Height="240" />
                             </Grid>
                         </Grid>
 

@@ -113,7 +113,7 @@ long long g_brand_gid     = 0;      // the run shown at level 1
 std::vector<Run> g_runs;
 std::unordered_map<void*, std::pair<int, bool>> g_rep_info;   // the first car's record of a run -> {cars in it, recommended run}
 int g_lim_lo = 0, g_lim_hi = -1;    // the item indexes whose tiles may be made
-float g_clear = 1235.0f;            // the width of the grid in which the D-pad keeps the selected tile
+float g_clear = 1500.0f;            // the width of the grid in which the D-pad keeps the selected tile
 std::wstring upper(std::wstring w) {
     if (!w.empty()) CharUpperBuffW(w.data(), static_cast<DWORD>(w.size()));
     return w;
@@ -344,7 +344,7 @@ void build_layout() {
             g_item_at_slot.push_back(g_runs[r].first);
         }
         g_total_slots = static_cast<int>(g_runs.size());
-        g_clear       = 1235.0f;
+        g_clear       = 1500.0f;
     } else {
         const Run& R = g_runs[static_cast<size_t>(shown)];
         for (int i = 0; i < n; ++i)

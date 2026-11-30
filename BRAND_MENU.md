@@ -7,14 +7,16 @@ marcas y se ve la pantalla original con todos los coches en la fila.
 
 ## Controles
 - D-pad: moverse por las marcas / por los coches de la marca.
-- Mientras `CmdSelect` y `CmdBack` no estén en `fh2-mods/GridCarMenu.ini`: **RB** entra en la marca y **LB** vuelve.
-- Con los dos puestos, A entra, B vuelve, y LB / RB no hacen nada (se anula también el "fabricante anterior / siguiente" del juego).
-- Para saber los números: pulsa A sobre una marca y B en la fila de coches, y busca en `platform.log` las líneas
-  "command 0x.. (n) pressed on ...". El número entre paréntesis (decimal) es el que va en el ini:
+- **A** entra en la marca (comando 0x12 = 18). **B** vuelve al menú de marcas (comando 0x2D = 45); en el menú de
+  marcas B sale de la pantalla como siempre. LB y RB no hacen nada (tampoco el "fabricante anterior / siguiente").
+- Los números se pueden cambiar en `fh2-mods/GridCarMenu.ini` (decimal):
 
       [GridCarMenu]
-      CmdSelect=<número de A>
-      CmdBack=<número de B>
+      CmdSelect=18
+      CmdBack=45
+
+  Poniendo 0 en alguno, LB / RB vuelven a servir para entrar / volver. Cada botón pulsado en la página del coche se
+  anota en `platform.log` ("command 0x.. (n) pressed on ...").
 
 ## Archivos cambiados respecto al repo original
 src/layout.cpp, src/layout.hpp, src/gridcarmenu.cpp, tools/gen_carselect.py, xaml/A_CarSelect.xaml,
