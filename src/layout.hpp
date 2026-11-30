@@ -35,6 +35,8 @@ std::wstring layout_group_name(int group);
 // Tiles are made ahead one per frame: `poke` is called (UI thread) when another pass is wanted, and the mod
 // then calls layout_tick on the UI thread's next frame.
 void layout_set_poke(void (*poke)());
+// The selected car: its column is the first made after a jump.
+void layout_set_focus(int index);
 void layout_tick();
 
 // Called (UI thread) each time the groups are worked out anew.

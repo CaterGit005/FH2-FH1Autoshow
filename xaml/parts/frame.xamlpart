@@ -1,6 +1,12 @@
                     <StackPanel Margin="0, 24, 0, 0">
                         <Grid>
-                            <Grid>
+                            <!-- The title, then the tabs: they start at the grid's left edge (368), or after a title longer than that
+                                 (a translation's "Buy car" can be). -->
+                            <Grid Width="1764" HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" MinWidth="368" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
                             <ContentControl x:Name="TitleBlock"
                                             Style="{StaticResource A_Style_ContentControl_ScreenTitleBlock}"
                                             Content="{Binding Title}"
@@ -10,8 +16,9 @@
                             <!-- Group tabs, the game's tab bar look (Global_Controls.xaml A_Style_Button_TabTitle): the group before the selected
                                  car's (or all of them when they fit), the selected car's (highlighted) and the ones after it, across the grid's width. Texts from
                                  GridCarMenu; hidden while the cars aren't grouped. -->
-                            <Grid HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="1396" Height="57" Margin="368,0,0,0"
-                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0, Converter={StaticResource GCM_StringVis}}">
+                            <!-- FallbackValue: without GridCarMenu's page texts (an FH2 Mod Platform older than API 11) the strip stays hidden. -->
+                            <Grid Grid.Column="1" VerticalAlignment="Bottom" Height="57"
+                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0, Converter={StaticResource GCM_StringVis}, FallbackValue=Collapsed}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
@@ -19,12 +26,12 @@
                                 </Grid.ColumnDefinitions>
                                 <local:FZMaterial Grid.ColumnSpan="3" Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Style="{StaticResource A_Style_Button_TabTitleLB}" Focusable="False" IsTabStop="False" />
+                                    <Button Style="{StaticResource A_Style_Button_TabTitleLB}" Focusable="False" IsTabStop="False" Tag="FH2Mouse:LB 1" />
                                     <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
                                 </StackPanel>
                                 <Grid Grid.Column="1" ClipToBounds="True">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0, Converter={StaticResource GCM_StringVis}}">
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab0Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -51,8 +58,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab1Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -79,8 +86,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab2Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -107,8 +114,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab3Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -135,8 +142,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab4Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -163,8 +170,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab5Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -191,8 +198,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab6Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -219,8 +226,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab7Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -247,8 +254,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab8Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -275,8 +282,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab9Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -303,8 +310,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab10Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -331,8 +338,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab11Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -359,8 +366,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab12Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -387,8 +394,8 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13, Converter={StaticResource GCM_StringVis}}">
+                                        </StackPanel></Button>
+                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab13Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
                                             <Grid Height="57">
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
                                                 <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
@@ -415,12 +422,12 @@
                                                 </Grid>
                                             </Grid>
                                             <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel>
+                                        </StackPanel></Button>
                                     </StackPanel>
                                 </Grid>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                                     <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                    <Button Style="{StaticResource A_Style_Button_TabTitleRB}" Focusable="False" IsTabStop="False" />
+                                    <Button Style="{StaticResource A_Style_Button_TabTitleRB}" Focusable="False" IsTabStop="False" Tag="FH2Mouse:RB 1" />
                                 </StackPanel>
                             </Grid>
                         </Grid>
@@ -526,8 +533,8 @@
                                         <Grid DockPanel.Dock="Top" Height="150">
                                             <local:FZMaterial x:Name="ManufacturerIcon"
                                                               ImageSource="{Binding ManufacturerIcon}"
-                                                              Width="140" Height="140"
-                                                              Margin="15" />
+                                                              Width="260" Height="120" Stretch="Uniform"
+                                                              Margin="0,15" />
                                             <local:FZMaterial x:Name="SpecialItemSideImage"
                                                               ImageSource="{StaticResource A_BitmapImage_Blank}"
                                                               Visibility="Hidden"/>
@@ -569,7 +576,7 @@
                                                           Margin="24,16,24,16">
                                                         <ItemsControl Style="{StaticResource A_Style_ItemsControl_CarStatPerformanceBars}"
                                                                   local:BindingProxy.B="{StaticResource A_Style_FZTextBlock_PerformanceStatsDeltaText_CarStats}"
-                                                                  local:BindingProxy.C="{StaticResource A_Style_StackPanel_StatValueContainer_CarStats}"
+                                                                  local:BindingProxy.C="{StaticResource GCM_Style_StatValueContainer}"
                                                                   Tag="{StaticResource A_Style_FZTextBlock_PerformanceBarsLabel_CarStats}">
                                                             <Control Style="{StaticResource A_Style_Control_CarStatsItem_Speed}" />
                                                             <Control Style="{StaticResource A_Style_Control_CarStatsItem_Handling}" />

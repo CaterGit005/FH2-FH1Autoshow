@@ -108,6 +108,8 @@ void tabs_reset();
 // change it's set for puts the selected car's group in the first column. The D-pad just scrolls the car into view.
 volatile LONG g_jump_armed = 0;
 
+void release_obj(void* o);
+
 void* find_name(void* page, const char* name) {
     using Ctor = void* (*)(void* self, const char* s, int len);
     using Dtor = void (*)(void* self);
@@ -121,13 +123,61 @@ void* find_name(void* page, const char* name) {
     return found;
 }
 
+// The page and its two lists are held (a reference each, +0x10) while GridCarMenu knows them, so their memory can't
+// be reused by other controls (the race results screen's, say) that the hooks would then take for the car page's.
+// Once only that hold is left on the page, the game is done with it: everything is let go (car_page_alive).
+void* g_held[3] = {}; // page, list, grid
+
+void hold(void* o) {
+    if (o) InterlockedIncrement(reinterpret_cast<volatile LONG*>(static_cast<char*>(o) + 0x10));
+}
+
+void drop_held() {
+    void* held[3] = {g_held[0], g_held[1], g_held[2]};
+    g_held[0] = g_held[1] = g_held[2] = nullptr;
+    for (int i = 2; i >= 0; --i) {
+        __try { release_obj(held[i]); } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    }
+}
+
+// The UI-thread hooks call this first: false (and GridCarMenu forgets the page) once the game has let go of it.
+bool car_page_alive() {
+    void* page = g_page_obj;
+    if (!page) return false;
+    LONG refs = 2;
+    __try { refs = *reinterpret_cast<volatile LONG*>(static_cast<char*>(page) + 0x10); } __except (EXCEPTION_EXECUTE_HANDLER) { refs = 0; }
+    if (refs > 1) return true;
+    logf("car page closed; letting it go");
+    g_page_obj = nullptr;
+    g_list     = nullptr;
+    g_grid     = nullptr;
+    tabs_reset();
+    InterlockedExchange(&g_tab_frames, 0);
+    InterlockedExchange(&g_jump_armed, 0);
+    gcm::layout_set_grid(nullptr);
+    drop_held();
+    return false;
+}
+
 void* setup_detour(void* page) {
     void* r = g_setup_orig(page);
-    g_page_obj = page;
+    void* list = nullptr;
+    void* grid = nullptr;
     __try {
-        g_list = *reinterpret_cast<void**>(static_cast<char*>(page) + 0xA08);
-        g_grid = find_name(page, "GridList");
-    } __except (EXCEPTION_EXECUTE_HANDLER) { g_grid = nullptr; }
+        list = *reinterpret_cast<void**>(static_cast<char*>(page) + 0xA08);
+        grid = find_name(page, "GridList");
+    } __except (EXCEPTION_EXECUTE_HANDLER) { grid = nullptr; }
+    // The new ones are held before the old ones are let go, in case they're the same.
+    hold(page);
+    hold(list);
+    hold(grid);
+    drop_held();
+    g_held[0] = page;
+    g_held[1] = list;
+    g_held[2] = grid;
+    g_page_obj = page;
+    g_list     = list;
+    g_grid     = grid;
     if (!g_grid) logf("this car page has no grid (another mod's page?); leaving it alone");
     tabs_reset();   // the tabs are made again for this page
     InterlockedExchange(&g_tab_frames, 90);
@@ -182,6 +232,7 @@ void do_sync() {
     __try {
         const int idx = get_selected_index(list);
         if (idx < 0) return;
+        gcm::layout_set_focus(idx);
         tabs_follow(idx);
         // The page moved the selection itself (LB/RB, a jump, a new sort): its group starts at the left edge.
         const bool jump = InterlockedExchange(&g_jump_armed, 0) != 0;
@@ -222,7 +273,7 @@ void tabs_follow_safe() {
 }
 
 uint64_t update_detour(void* updatable) {
-    void* grid      = g_grid;
+    void* grid      = (g_page_obj && car_page_alive()) ? g_grid : nullptr;
     const bool ours = grid && updatable == static_cast<char*>(grid) + 0x280;
     if (ours && InterlockedExchange(&g_tick_pending, 0)) gcm::layout_tick();
     if (ours && InterlockedExchange(&g_sync_pending, 0)) do_sync();
@@ -238,13 +289,13 @@ uint64_t update_detour(void* updatable) {
 
 uint64_t selchg_detour(void* self) {
     const uint64_t r = g_selchg_orig(self);
-    if (self && self == g_list) request_sync();
+    if (self && self == g_list && car_page_alive()) request_sync();
     return r;
 }
 
 uint64_t itemschg_detour(void* self, void* a, void* b) {
     const uint64_t r = g_itemschg_orig(self, a, b);
-    if (self && self == g_grid) {
+    if (self && self == g_grid && car_page_alive()) {
         gcm::layout_invalidate();
         request_sync();
     }
@@ -279,6 +330,7 @@ bool navigate(int id) {
     if (cur < 0) return false;
     const int target = gcm::layout_neighbour(cur, dcol, drow);
     if (target >= 0 && target != cur) {
+        gcm::layout_set_focus(target);
         gcm::layout_reveal(target);   // a tile that isn't made yet can't take the focus
         reinterpret_cast<FocusFn>(g_base_ + 0x140CA40)(grid, target);
     }
@@ -294,6 +346,7 @@ bool navigate_safe(int id) {
 }
 
 bool dispatch_detour(void* element, int id, bool pressed) {
+    if (!element || element != g_page_obj || !car_page_alive()) return g_dispatch_orig(element, id, pressed);
     if (element && element == g_page_obj && id == 0x14 && gcm::layout_active()) {
         // RB in the last group: the page's own "next manufacturer" goes somewhere in the middle of the list there.
         // Nothing comes after the last group, so RB does nothing (as LB does in the first).
@@ -412,6 +465,7 @@ std::string g_tab_text[kTabs];
 // "Recommended" (CarFlow.IDS_ModelSelect_IsRecommended, in the page) while GridCarMenu_Tab<k>Rec is "1".
 bool g_tab_rec[kTabs] = {};
 bool g_tab_buy[kTabs] = {};   // the page's buttons' group: the game's own "Buy car" (ScreenTitles.IDS_BuyCar)
+std::string g_tab_click[kTabs];   // for FH2 Mouse & Keyboard: what a click on the tab presses ("FH2Mouse:RB 3")
 bool g_tab_sel[kTabs] = {};   // the selected car's group: highlighted (GridCarMenu_Tab<k>Sel)
 
 void tabs_follow(int selected) {
@@ -428,17 +482,21 @@ void tabs_follow(int selected) {
     const int start = (count <= kTabs && width <= 1290) ? 0 : (group > 0 ? group - 1 : 0);
     for (int k = 0; k < kTabs; ++k) {
         const std::wstring w = group >= 0 ? gcm::layout_group_name(start + k) : L"";
-        g_tab_sel[k]         = group >= 0 && start + k == group;
+        const bool sel       = group >= 0 && start + k == group;
         char buf[256] = "";
         WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, buf, sizeof buf, nullptr, nullptr);
-        g_tab_text[k] = buf;
-        g_tab_rec[k]  = w == L"RECOMMENDED";
-        g_tab_buy[k]  = w == L"BUY CAR";
+        const bool rec = w == L"RECOMMENDED", buy = w == L"BUY CAR";
+        // Only the texts that changed are read again: each one makes the page lay the strip out anew.
         const std::string name = "GridCarMenu_Tab" + std::to_string(k);
-        g_api->page_text_changed(g_mod, name.c_str(), nullptr);
-        g_api->page_text_changed(g_mod, (name + "Rec").c_str(), nullptr);
-        g_api->page_text_changed(g_mod, (name + "Sel").c_str(), nullptr);
-        g_api->page_text_changed(g_mod, (name + "Buy").c_str(), nullptr);
+        if (g_tab_text[k] != buf) g_tab_text[k] = buf, g_api->page_text_changed(g_mod, name.c_str(), nullptr);
+        if (g_tab_rec[k] != rec) g_tab_rec[k] = rec, g_api->page_text_changed(g_mod, (name + "Rec").c_str(), nullptr);
+        if (g_tab_sel[k] != sel) g_tab_sel[k] = sel, g_api->page_text_changed(g_mod, (name + "Sel").c_str(), nullptr);
+        if (g_tab_buy[k] != buy) g_tab_buy[k] = buy, g_api->page_text_changed(g_mod, (name + "Buy").c_str(), nullptr);
+        // A click on a tab: LB or RB as many times as there are groups between it and the selected car's.
+        const int steps   = group >= 0 ? start + k - group : 0;
+        std::string click = "FH2Mouse:";
+        if (steps) click += (steps > 0 ? "RB " : "LB ") + std::to_string(steps > 0 ? steps : -steps);
+        if (g_tab_click[k] != click) g_tab_click[k] = click, g_api->page_text_changed(g_mod, (name + "Click").c_str(), nullptr);
     }
 }
 
@@ -459,6 +517,11 @@ void tab_buy(void* user, void*, char* out, size_t size) {
     std::snprintf(out, size, "%s", k >= 0 && k < kTabs && g_tab_buy[k] ? "1" : "");
 }
 
+void tab_click(void* user, void*, char* out, size_t size) {
+    const int k = static_cast<int>(reinterpret_cast<intptr_t>(user));
+    std::snprintf(out, size, "%s", k >= 0 && k < kTabs ? g_tab_click[k].c_str() : "");
+}
+
 void tab_sel(void* user, void*, char* out, size_t size) {
     const int k = static_cast<int>(reinterpret_cast<intptr_t>(user));
     std::snprintf(out, size, "%s", k >= 0 && k < kTabs && g_tab_sel[k] ? "1" : "");
@@ -472,6 +535,7 @@ void add_tab_texts(const FH2ModApi* api) {
         api->add_page_text(g_mod, (name + "Rec").c_str(), &tab_rec, reinterpret_cast<void*>(static_cast<intptr_t>(k)));
         api->add_page_text(g_mod, (name + "Sel").c_str(), &tab_sel, reinterpret_cast<void*>(static_cast<intptr_t>(k)));
         api->add_page_text(g_mod, (name + "Buy").c_str(), &tab_buy, reinterpret_cast<void*>(static_cast<intptr_t>(k)));
+        api->add_page_text(g_mod, (name + "Click").c_str(), &tab_click, reinterpret_cast<void*>(static_cast<intptr_t>(k)));
     }
 }
 
@@ -488,7 +552,7 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
 
     FH2ModInfo info{};
     info.size             = sizeof info;
-    info.name             = "GridCarMenu";
+    info.name             = "Grid Car Menu";
     info.version          = GRIDCARMENU_VERSION;
     info.github_repo      = "qiangqiang101/FH2-GridCarMenu";
     info.platform_version = FH2MOD_PLATFORM_VERSION;
@@ -503,7 +567,7 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     FH2Setting s{};
     s.size          = sizeof s;
     s.key           = "Grid";
-    s.label         = "Grid car menu";
+    s.label         = "Grid Car Menu";
     s.description   = "Autoshow and My Cars as a grid of tiles.";
     s.value         = enabled ? 1 : 0;
     s.needs_restart = 1;
@@ -513,6 +577,8 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     if (enabled) {
         install_page();
         if (api->api_version >= 11) api->add_page_text(g_mod, "GridCarMenu_LongName", &long_name, nullptr);
+        else logf("this FH2 Mod Platform (API %d) is too old for the group tabs and long names (they need API 11); "
+                  "use the DWrite.dll that comes with GridCarMenu", api->api_version);
         add_tab_texts(api);
         if (api->api_version >= 7)
             if (HANDLE t = CreateThread(nullptr, 0, hook_thread, nullptr, 0, nullptr)) CloseHandle(t);

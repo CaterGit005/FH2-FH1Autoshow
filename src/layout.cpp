@@ -273,6 +273,9 @@ void build_layout() {
             if (best >= 0 && best_runs * 3 > rest * 2) best = -1;
         }
         if (best >= 0) g_sort = best;
+        // Too few cars to tell the sort by (a championship's race picker can have two or three): they're grouped by
+        // the sort found last, or by manufacturer, so the page's button still gets its own group and the tabs show.
+        if (best < 0 && rest >= 1 && rest < 4) best = g_sort >= 0 ? g_sort : 0;
     }
     if (best >= 0) best_runs = runs_of(best);
     if (best < 0 || rest < 1) {
@@ -422,28 +425,45 @@ bool g_more = false;
 void* g_panel = nullptr;
 void (*g_poke)() = nullptr;   // asks for a layout_tick on the UI thread's next frame
 
+int g_focus = -1;   // the selected car (gridcarmenu.cpp tells): its column is made first
+
+// The items in the column of item `index` (items are in slot order, so they're next to each other).
+void column_items(int index, int* first, int* last) {
+    const int col = g_slot[static_cast<size_t>(index)] / g_rows;
+    int a = index, b = index;
+    while (a > 0 && g_slot[static_cast<size_t>(a - 1)] / g_rows == col) --a;
+    while (b + 1 < static_cast<int>(g_slot.size()) && g_slot[static_cast<size_t>(b + 1)] / g_rows == col) ++b;
+    *first = a, *last = b;
+}
+
 bool realized_range(void* panel, int* first, int* last) {
     int vlo, vhi;
     if (!on_screen_items(panel, &vlo, &vhi)) return false;
     const int n     = static_cast<int>(g_slot.size());
     const int ahead = kAheadColumns * g_rows;
     const int tlo = std::max(0, vlo - ahead), thi = std::min(n - 1, vhi + ahead);
+    // The selected car's column (or the first on screen) at once: it takes the focus. Then one tile a frame: first
+    // the rest of the screen, then ahead. After a jump (LB/RB held down) the screen fills over a few frames instead of
+    // every tile being made in one.
+    const int anchor = (g_focus >= vlo && g_focus <= vhi) ? g_focus : vlo;
+    int clo, chi;
+    column_items(anchor, &clo, &chi);
     int lo, hi;
     if (g_lo < 0 || g_hi < vlo - 1 || g_lo > vhi + 1) {
-        lo = vlo, hi = vhi;   // a jump past what's made: only what's on screen now
+        lo = clo, hi = chi;   // a jump past what's made
     } else {
-        lo = std::max(tlo, std::min(g_lo, vlo));
-        hi = std::min(thi, std::max(g_hi, vhi));
+        lo = std::min(std::max(tlo, g_lo), clo);
+        hi = std::max(std::min(thi, g_hi), chi);
     }
-    // One more tile ahead, on the side that has fewer.
-    if (hi < thi && (lo <= tlo || hi - vhi <= vlo - lo)) ++hi;
+    if (hi < vhi) ++hi;
+    else if (lo > vlo) --lo;
+    else if (hi < thi && (lo <= tlo || hi - vhi <= vlo - lo)) ++hi;   // ahead, on the side that has fewer
     else if (lo > tlo) --lo;
     g_more = lo > tlo || hi < thi;
     g_lo = lo, g_hi = hi;
     *first = lo, *last = hi;
     return true;
 }
-
 
 void range_detour(void* panel, int* first, int* last) {
     o_range(panel, first, last);
@@ -480,15 +500,17 @@ bool layout_install(const FH2ModApi* api, FH2Mod* mod, char* base, void (*log)(c
 }
 
 void layout_tick() {
-    // game+0x15356A0 UIElement::InvalidateArrange: the panel's next arrange makes the next tile ahead.
+    // game+0x154DF60 UIElement::InvalidateMeasure (flag 4 at +0x128, the measure queue): the panel's next measure, where
+    // its tiles are made, makes the next one. (InvalidateArrange, game+0x15356A0, only lays out the ones it has.)
     if (!g_more || !g_panel) return;
     g_more = false;
     __try {
-        reinterpret_cast<void (*)(void*)>(g_base + 0x15356A0)(g_panel);
+        reinterpret_cast<void (*)(void*)>(g_base + 0x154DF60)(g_panel);
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
 void layout_set_poke(void (*poke)()) { g_poke = poke; }
+void layout_set_focus(int index) { g_focus = index; }
 void layout_set_on_built(void (*fn)()) { g_on_built = fn; }
 
 
@@ -543,6 +565,7 @@ bool layout_scroll_to_column_of(int index) {
 
 void layout_set_grid(void* grid) {
     g_lo = g_hi = -1;
+    g_focus = -1;
     g_more = false;
     g_panel = nullptr;
     g_cache.clear();
