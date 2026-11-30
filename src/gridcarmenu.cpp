@@ -7,6 +7,8 @@
 #include "gamecore.hpp"
 #include "layout.hpp"
 #include "favorites.hpp"
+#include "texts.hpp"
+#include "fh2mod_l10n.h"
 
 #include <windows.h>
 
@@ -582,7 +584,8 @@ void tabs_follow(int selected) {
         const bool sel       = group >= 0 && start + k == group;
         char buf[256] = "";
         WideCharToMultiByte(CP_UTF8, 0, w.c_str(), -1, buf, sizeof buf, nullptr, nullptr);
-        const bool rec = w == L"RECOMMENDED", buy = w == L"BUY CAR";
+        const int kind = group >= 0 ? gcm::layout_group_kind(start + k) : gcm::kGroupCars;
+        const bool rec = kind == gcm::kGroupRecommended, buy = kind == gcm::kGroupBuy;
         // Only the texts that changed are read again: each one makes the page lay the strip out anew.
         const std::string name = "GridCarMenu_Tab" + std::to_string(k);
         if (g_tab_text[k] != buf) g_tab_text[k] = buf, g_api->page_text_changed(g_mod, name.c_str(), nullptr);
@@ -658,9 +661,10 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     info.github_repo      = "qiangqiang101/FH2-GridCarMenu";
     info.platform_version = FH2MOD_PLATFORM_VERSION;
     info.check_updates    = 1;
-    info.description      = "Shows the Autoshow and My Cars as a grid of car tiles instead of a single row.";
+    info.description      = FH2_TR_DESCRIPTION("Shows the Autoshow and My Cars as a grid of car tiles instead of a single row.");
     g_mod                 = api->register_mod(&info);
     if (!g_mod) return 1;
+    gcm::texts_init(api, g_mod);
 
     g_ini = std::wstring(api->azimuth_dir) + L"/fh2-mods/GridCarMenu.ini";
     const bool enabled = read_enabled();
@@ -668,20 +672,24 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     FH2Setting s{};
     s.size          = sizeof s;
     s.key           = "Grid";
-    s.label         = "Grid Car Menu";
-    s.description   = "Autoshow and My Cars as a grid of tiles.";
+    // L10N(row-label): the switch that turns the mod on and off (the mod's name)
+    s.label         = FH2_TR(api, g_mod, "row.Grid.label", "Grid Car Menu");
+    s.description   = FH2_TR(api, g_mod, "row.Grid.description", "Autoshow and My Cars as a grid of tiles.");
     s.value         = enabled ? 1 : 0;
     s.needs_restart = 1;
     s.on_change     = on_toggle;
     api->add_setting(g_mod, &s);
 
     if (enabled && api->api_version >= 9) {
-        static const char* const kPictures[] = {"Front", "Side"};
+        // L10N(choice): the car's picture on the tiles: seen from the front / from the side
+        static const char* const kPictures[] = {FH2_TR(api, g_mod, "row.Picture.choice.0", "Front"),
+                                                FH2_TR(api, g_mod, "row.Picture.choice.1", "Side")};
         FH2Setting p{};
         p.size          = sizeof p;
         p.key           = "Picture";
-        p.label         = "Car pictures";
-        p.description   = "The picture of each car on the tiles: from the front, or from the side.";
+        p.label         = FH2_TR(api, g_mod, "row.Picture.label", "Car pictures");
+        p.description   = FH2_TR(api, g_mod, "row.Picture.description",
+                                 "The picture of each car on the tiles: from the front, or from the side.");
         p.kind          = FH2_SETTING_CHOICE;
         p.choices       = kPictures;
         p.choice_count  = 2;

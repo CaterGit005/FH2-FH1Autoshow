@@ -10,7 +10,7 @@ endif()
 # The platform: gives us fh2mod_api (fh2mod.h). Its own DLLs are built too but are not shipped by this repo's install step.
 add_subdirectory(fh2-mod-platform)
 
-add_library(gridcarmenu SHARED src/gridcarmenu.cpp src/gamecore.cpp src/layout.cpp src/favorites.cpp src/gridcarmenu.rc)
+add_library(gridcarmenu SHARED src/gridcarmenu.cpp src/gamecore.cpp src/layout.cpp src/favorites.cpp src/texts.cpp src/gridcarmenu.rc)
 target_link_libraries(gridcarmenu PRIVATE fh2mod_api)
 target_compile_definitions(gridcarmenu PRIVATE
     GRIDCARMENU_VERSION="${PROJECT_VERSION}" UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX

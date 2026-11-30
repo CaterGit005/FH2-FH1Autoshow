@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: GridCarMenu\n"
+"Language: en_GB\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "filter.Favorites"
+msgid "FAVORITES"
+msgstr "FAVOURITES"
+
+msgctxt "menu.AddFavorite"
+msgid "ADD AS FAVORITE"
+msgstr "ADD AS FAVOURITE"
+
+msgctxt "menu.RemoveFavorite"
+msgid "REMOVE FROM FAVORITES"
+msgstr "REMOVE FROM FAVOURITES"

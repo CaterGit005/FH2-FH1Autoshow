@@ -11,6 +11,9 @@
 
 namespace gcm {
 
+// What a group is, for its tab's look.
+enum GroupKind { kGroupCars, kGroupBuy, kGroupCurrent, kGroupRecommended };
+
 // Hooks the panel's code; enable them with the rest of the mod's hooks. Returns false (and logs) if any is refused.
 bool layout_install(const FH2ModApi* api, FH2Mod* mod, char* base, void (*log)(const char*, ...));
 
@@ -31,6 +34,7 @@ bool layout_active();
 int layout_group_count();
 int layout_group_of(int index);
 std::wstring layout_group_name(int group);
+int layout_group_kind(int group);   // GroupKind
 
 // Tiles are made ahead one per frame: `poke` is called (UI thread) when another pass is wanted, and the mod
 // then calls layout_tick on the UI thread's next frame.

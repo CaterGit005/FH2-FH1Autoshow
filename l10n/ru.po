@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: GridCarMenu\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgctxt "mod.description"
+msgid "Shows the Autoshow and My Cars as a grid of car tiles instead of a single row."
+msgstr "Показывает автосалон и «Мои машины» в виде сетки плиток вместо одного ряда."
+
+msgctxt "row.Grid.description"
+msgid "Autoshow and My Cars as a grid of tiles."
+msgstr "Автосалон и «Мои машины» в виде сетки плиток."
+
+msgctxt "row.Picture.label"
+msgid "Car pictures"
+msgstr "Изображения машин"
+
+msgctxt "row.Picture.description"
+msgid "The picture of each car on the tiles: from the front, or from the side."
+msgstr "Изображение каждой машины на плитках: спереди или сбоку."
+
+msgctxt "row.Picture.choice.0"
+msgid "Front"
+msgstr "Спереди"
+
+msgctxt "row.Picture.choice.1"
+msgid "Side"
+msgstr "Сбоку"
+
+msgctxt "tab.BuyCar"
+msgid "BUY CAR"
+msgstr "КУПИТЬ МАШИНУ"
+
+msgctxt "tab.CurrentCar"
+msgid "CURRENT CAR"
+msgstr "ТЕКУЩАЯ МАШИНА"
+
+msgctxt "tab.Recommended"
+msgid "RECOMMENDED"
+msgstr "РЕКОМЕНДУЕТСЯ"
+
+msgctxt "tab.OtherCars"
+msgid "OTHER CARS"
+msgstr "ДРУГИЕ МАШИНЫ"
+
+msgctxt "tab.Under10K"
+msgid "UNDER 10K"
+msgstr "ДО 10K"
+
+msgctxt "tab.Decade"
+msgid "{decade}s"
+msgstr "{decade}-Е"
+
+msgctxt "filter.Unowned"
+msgid "UNOWNED"
+msgstr "НЕ В СОБСТВЕННОСТИ"
+
+msgctxt "filter.Favorites"
+msgid "FAVORITES"
+msgstr "ИЗБРАННОЕ"
+
+msgctxt "menu.AddFavorite"
+msgid "ADD AS FAVORITE"
+msgstr "ДОБАВИТЬ В ИЗБРАННОЕ"
+
+msgctxt "menu.RemoveFavorite"
+msgid "REMOVE FROM FAVORITES"
+msgstr "УДАЛИТЬ ИЗ ИЗБРАННОГО"

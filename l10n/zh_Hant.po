@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: GridCarMenu\n"
+"Language: zh_Hant\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "mod.description"
+msgid "Shows the Autoshow and My Cars as a grid of car tiles instead of a single row."
+msgstr "將車展和我的車輛顯示為車輛圖塊的格狀排列，而非單一列。"
+
+msgctxt "row.Grid.description"
+msgid "Autoshow and My Cars as a grid of tiles."
+msgstr "以圖塊格狀排列顯示車展和我的車輛。"
+
+msgctxt "row.Picture.label"
+msgid "Car pictures"
+msgstr "車輛圖片"
+
+msgctxt "row.Picture.description"
+msgid "The picture of each car on the tiles: from the front, or from the side."
+msgstr "圖塊上每輛車的圖片：正面或側面。"
+
+msgctxt "row.Picture.choice.0"
+msgid "Front"
+msgstr "正面"
+
+msgctxt "row.Picture.choice.1"
+msgid "Side"
+msgstr "側面"
+
+msgctxt "tab.BuyCar"
+msgid "BUY CAR"
+msgstr "購買車輛"
+
+msgctxt "tab.CurrentCar"
+msgid "CURRENT CAR"
+msgstr "目前車輛"
+
+msgctxt "tab.Recommended"
+msgid "RECOMMENDED"
+msgstr "建議車款"
+
+msgctxt "tab.OtherCars"
+msgid "OTHER CARS"
+msgstr "其他車輛"
+
+msgctxt "tab.Under10K"
+msgid "UNDER 10K"
+msgstr "10K以下"
+
+msgctxt "tab.Decade"
+msgid "{decade}s"
+msgstr "{decade}年代"
+
+msgctxt "filter.Unowned"
+msgid "UNOWNED"
+msgstr "未擁有"
+
+msgctxt "filter.Favorites"
+msgid "FAVORITES"
+msgstr "我的最愛"
+
+msgctxt "menu.AddFavorite"
+msgid "ADD AS FAVORITE"
+msgstr "新增為最愛項目"
+
+msgctxt "menu.RemoveFavorite"
+msgid "REMOVE FROM FAVORITES"
+msgstr "從「我的最愛」中移除"

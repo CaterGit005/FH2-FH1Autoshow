@@ -35,8 +35,10 @@ GridCarMenu is a mod for the [FH2 Mod Platform](https://github.com/Trinculo54/fh
 - **Favorite cars**: in My Cars, press A on a car and choose *Add as favorite* (or *Remove from favorites*). Favorites get
   a heart on their tile, and My Cars' filter menu gets *Favorites*. They're kept in `fh2-mods\GridCarMenu.ini`.
 - **Unowned** in the Autoshow's filter menu, next to *Owned*: the cars you don't have in your garage.
-- The game's own text, so it follows the game's language. The price bands, decades, *Current car*,
-  *Other cars* and *Unowned* are the mod's, in English.
+- **In the game's language**: the game's own text, and the mod's own (the tabs *Buy car*, *Current car*, *Recommended*,
+  *Other cars*, the decades and *Under 10K*, the *Favorites* and *Unowned* filters, the favorite menu items and the
+  settings) translated into all the game's languages, with the platform from 2.9.0 (English on an older one). See
+  [Translating](#translating).
 
 ## Controls
 
@@ -120,6 +122,26 @@ in `xaml/parts/`:
 ```
 python tools/gen_carselect.py <original A_CarSelect.xaml> xaml/A_CarSelect.xaml
 ```
+
+### Translating
+
+The mod's text is translated through the platform (`fh2-mod-platform/docs/translating.md` has the details):
+
+- [`l10n/GridCarMenu.pot`](l10n/GridCarMenu.pot) lists every text, with its key, where it shows and how long it may be.
+- [`l10n/`](l10n/) has one PO file per language (`de.po`, `pt_BR.po`, `zh_Hant.po`...), built into the DLL as
+  `src/gridcarmenu_l10n.inc`. Where the game has the same words (*Buy car*, *Current car*, *Recommended*, the favorite
+  menu items), the translations use the game's own.
+- A translator can try a file in game without a build: put it in `fh2-mods\lang\Grid Car Menu\` (`pl.po`, say).
+
+After changing the text in the code, or a PO file:
+
+```sh
+python fh2-mod-platform/tools/l10n/extract.py --domain GridCarMenu src     # l10n/GridCarMenu.pot
+python fh2-mod-platform/tools/l10n/po2inc.py src/gridcarmenu_l10n.inc gridcarmenu_translations l10n/*.po
+```
+
+The game's fonts only have the characters its own text uses (a missing one shows as a box): FH2Neon's
+`tools/vfont.py` and `tools/check_text.py` check the translations against them.
 
 ## How it works
 

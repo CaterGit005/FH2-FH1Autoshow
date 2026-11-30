@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: GridCarMenu\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "mod.description"
+msgid "Shows the Autoshow and My Cars as a grid of car tiles instead of a single row."
+msgstr "Zeigt den Autosalon und Meine Autos als Raster aus Autokacheln statt in einer einzigen Reihe."
+
+msgctxt "row.Grid.description"
+msgid "Autoshow and My Cars as a grid of tiles."
+msgstr "Autosalon und Meine Autos als Raster aus Kacheln."
+
+msgctxt "row.Picture.label"
+msgid "Car pictures"
+msgstr "Autobilder"
+
+msgctxt "row.Picture.description"
+msgid "The picture of each car on the tiles: from the front, or from the side."
+msgstr "Das Bild jedes Autos auf den Kacheln: von vorne oder von der Seite."
+
+msgctxt "row.Picture.choice.0"
+msgid "Front"
+msgstr "Vorne"
+
+msgctxt "row.Picture.choice.1"
+msgid "Side"
+msgstr "Seite"
+
+msgctxt "tab.BuyCar"
+msgid "BUY CAR"
+msgstr "AUTO KAUFEN"
+
+msgctxt "tab.CurrentCar"
+msgid "CURRENT CAR"
+msgstr "AKTUELLES AUTO"
+
+msgctxt "tab.Recommended"
+msgid "RECOMMENDED"
+msgstr "EMPFOHLEN"
+
+msgctxt "tab.OtherCars"
+msgid "OTHER CARS"
+msgstr "ANDERE AUTOS"
+
+msgctxt "tab.Under10K"
+msgid "UNDER 10K"
+msgstr "UNTER 10K"
+
+msgctxt "tab.Decade"
+msgid "{decade}s"
+msgstr "{decade}ER"
+
+msgctxt "filter.Unowned"
+msgid "UNOWNED"
+msgstr "NICHT IM BESITZ"
+
+msgctxt "filter.Favorites"
+msgid "FAVORITES"
+msgstr "FAVORITEN"
+
+msgctxt "menu.AddFavorite"
+msgid "ADD AS FAVORITE"
+msgstr "ALS FAVORIT HINZUFÜGEN"
+
+msgctxt "menu.RemoveFavorite"
+msgid "REMOVE FROM FAVORITES"
+msgstr "AUS DEN FAVORITEN ENTFERNEN"

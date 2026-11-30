@@ -1,6 +1,7 @@
 #include "layout.hpp"
 
 #include "gamecore.hpp"
+#include "texts.hpp"
 
 #include <windows.h>
 
@@ -92,6 +93,7 @@ struct Car {
 struct Group {
     int first;
     std::wstring name;
+    int kind;   // GroupKind
 };
 std::vector<Group> g_groups;
 int g_sort = -1;   // the sort the cars were last found in (keys in build_layout): kept while a filter changes
@@ -121,7 +123,7 @@ int g_built_rows = 0;
 // 1: read (cars filled), 0: the same records in the same order as last time (nothing to do), -1: failed.
 // Price bands for the Value sort's tabs.
 constexpr long long kBandTop[]           = {10000, 25000, 50000, 100000, 250000, 500000, 1000000};
-const wchar_t* const kBandName[]         = {L"UNDER 10K", L"10K - 25K", L"25K - 50K", L"50K - 100K", L"100K - 250K",
+const wchar_t* const kBandName[]         = {L"", L"10K - 25K", L"25K - 50K", L"50K - 100K", L"100K - 250K",
                                             L"250K - 500K", L"500K - 1M", L"1M +"};
 long long price_band(long long price) {
     long long b = 0;
@@ -308,16 +310,17 @@ void build_layout() {
             const Car& c = cars[static_cast<size_t>(i)];
             static const wchar_t* const kClass[] = {L"D", L"C", L"B", L"A", L"S1", L"S2", L"X"};
             std::wstring name;
-            if (i < specials) name = L"BUY CAR";
-            else if (i < cur) name = L"CURRENT CAR";
-            else if (i < head) name = L"RECOMMENDED";
-            else if (one_rest) name = L"OTHER CARS";
+            int kind = kGroupCars;
+            if (i < specials) name = text(kTextBuyCar), kind = kGroupBuy;
+            else if (i < cur) name = text(kTextCurrentCar), kind = kGroupCurrent;
+            else if (i < head) name = text(kTextRecommended), kind = kGroupRecommended;
+            else if (one_rest) name = text(kTextOtherCars);
             else if (best == 0) name = c.make_name;
             else if (best == 1) name = c.cls >= 0 && c.cls < 7 ? kClass[c.cls] : L"?";
-            else if (best == 2) name = std::to_wstring(c.decade * 10) + L"s";
-            else if (best == 4) name = kBandName[c.band];
+            else if (best == 2) name = decade_text(c.decade * 10);
+            else if (best == 4) name = c.band == 0 ? text(kTextUnder10K) : kBandName[c.band];
             else name = c.bucket_name;
-            g_groups.push_back({i, name});
+            g_groups.push_back({i, name, kind});
         }
         if (s % g_rows == 0) group_start.push_back(starts ? 1 : 0);
         g_slot[static_cast<size_t>(i)] = s++;
@@ -614,6 +617,11 @@ int layout_group_of(int index) {
 std::wstring layout_group_name(int group) {
     if (!g_active || group < 0 || group >= static_cast<int>(g_groups.size())) return L"";
     return g_groups[static_cast<size_t>(group)].name;
+}
+
+int layout_group_kind(int group) {
+    if (!g_active || group < 0 || group >= static_cast<int>(g_groups.size())) return kGroupCars;
+    return g_groups[static_cast<size_t>(group)].kind;
 }
 
 int layout_neighbour(int index, int dcol, int drow) {

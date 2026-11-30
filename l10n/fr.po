@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: GridCarMenu\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgctxt "mod.description"
+msgid "Shows the Autoshow and My Cars as a grid of car tiles instead of a single row."
+msgstr "Affiche le Salon auto et Mes voitures sous forme de grille de vignettes au lieu d'une seule rangée."
+
+msgctxt "row.Grid.description"
+msgid "Autoshow and My Cars as a grid of tiles."
+msgstr "Salon auto et Mes voitures en grille de vignettes."
+
+msgctxt "row.Picture.label"
+msgid "Car pictures"
+msgstr "Images des voitures"
+
+msgctxt "row.Picture.description"
+msgid "The picture of each car on the tiles: from the front, or from the side."
+msgstr "L'image de chaque voiture sur les vignettes : vue de face ou de côté."
+
+msgctxt "row.Picture.choice.0"
+msgid "Front"
+msgstr "Face"
+
+msgctxt "row.Picture.choice.1"
+msgid "Side"
+msgstr "Côté"
+
+msgctxt "tab.BuyCar"
+msgid "BUY CAR"
+msgstr "ACHETER VOITURE"
+
+msgctxt "tab.CurrentCar"
+msgid "CURRENT CAR"
+msgstr "VOITURE ACTUELLE"
+
+msgctxt "tab.Recommended"
+msgid "RECOMMENDED"
+msgstr "RECOMMANDÉE"
+
+msgctxt "tab.OtherCars"
+msgid "OTHER CARS"
+msgstr "AUTRES VOITURES"
+
+msgctxt "tab.Under10K"
+msgid "UNDER 10K"
+msgstr "MOINS DE 10K"
+
+msgctxt "tab.Decade"
+msgid "{decade}s"
+msgstr "ANNÉES {decade}"
+
+msgctxt "filter.Unowned"
+msgid "UNOWNED"
+msgstr "NON ACQUISE"
+
+msgctxt "filter.Favorites"
+msgid "FAVORITES"
+msgstr "FAVORIS"
+
+msgctxt "menu.AddFavorite"
+msgid "ADD AS FAVORITE"
+msgstr "AJOUTER COMME FAVORI"
+
+msgctxt "menu.RemoveFavorite"
+msgid "REMOVE FROM FAVORITES"
+msgstr "SUPPRIMER DES FAVORIS"

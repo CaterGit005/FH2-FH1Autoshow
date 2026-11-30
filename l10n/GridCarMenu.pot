@@ -1,0 +1,121 @@
+# GridCarMenu: the English text to translate, from tools/l10n/extract.py. Don't edit this file: run it again.
+# Translate it into l10n/<language>.po (pl.po, pt_BR.po): docs/translating.md in the FH2 Mod Platform.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: GridCarMenu\n"
+
+#: src/gridcarmenu.cpp:664
+#, max-length:450
+msgctxt "mod.description"
+msgid "Shows the Autoshow and My Cars as a grid of car tiles instead of a single row."
+msgstr ""
+
+#. the switch that turns the mod on and off (the mod's name)
+#: src/gridcarmenu.cpp:676
+#, max-length:30
+msgctxt "row.Grid.label"
+msgid "Grid Car Menu"
+msgstr ""
+
+#: src/gridcarmenu.cpp:677
+#, max-length:450
+msgctxt "row.Grid.description"
+msgid "Autoshow and My Cars as a grid of tiles."
+msgstr ""
+
+#. the car's picture on the tiles: seen from the front / from the side
+#: src/gridcarmenu.cpp:685
+#, max-length:12
+msgctxt "row.Picture.choice.0"
+msgid "Front"
+msgstr ""
+
+#: src/gridcarmenu.cpp:686
+#, max-length:12
+msgctxt "row.Picture.choice.1"
+msgid "Side"
+msgstr ""
+
+#: src/gridcarmenu.cpp:690
+#, max-length:30
+msgctxt "row.Picture.label"
+msgid "Car pictures"
+msgstr ""
+
+#: src/gridcarmenu.cpp:691
+#, max-length:450
+msgctxt "row.Picture.description"
+msgid "The picture of each car on the tiles: from the front, or from the side."
+msgstr ""
+
+#. the group tab of the page's "Purchase car" / "Rental cars" button, in capitals as the game's tabs
+#: src/texts.cpp:36
+#, max-length:18
+msgctxt "tab.BuyCar"
+msgid "BUY CAR"
+msgstr ""
+
+#. the group tab of the car the player is driving now, in capitals
+#: src/texts.cpp:38
+#, max-length:18
+msgctxt "tab.CurrentCar"
+msgid "CURRENT CAR"
+msgstr ""
+
+#. the group tab of the Autoshow's recommended cars, in capitals
+#: src/texts.cpp:40
+#, max-length:18
+msgctxt "tab.Recommended"
+msgid "RECOMMENDED"
+msgstr ""
+
+#. the group tab of all the other cars, when the list has no sort to group them by, in capitals
+#: src/texts.cpp:42
+#, max-length:18
+msgctxt "tab.OtherCars"
+msgid "OTHER CARS"
+msgstr ""
+
+#. the group tab of the cars that cost less than 10,000 credits (sorted by value), in capitals
+#: src/texts.cpp:44
+#, max-length:18
+msgctxt "tab.Under10K"
+msgid "UNDER 10K"
+msgstr ""
+
+#. in the Autoshow's filter menu, beside the game's OWNED: the cars the player doesn't own, in capitals
+#: src/texts.cpp:46
+#, max-length:20
+msgctxt "filter.Unowned"
+msgid "UNOWNED"
+msgstr ""
+
+#. in My Cars' filter menu: only the cars the player marked as favorites, in capitals
+#: src/texts.cpp:48
+#, max-length:20
+msgctxt "filter.Favorites"
+msgid "FAVORITES"
+msgstr ""
+
+#. in My Cars' "Select an Action" menu (A on a car): mark the car as a favorite, in capitals
+#: src/texts.cpp:50
+#, max-length:30
+msgctxt "menu.AddFavorite"
+msgid "ADD AS FAVORITE"
+msgstr ""
+
+#. in My Cars' "Select an Action" menu, on a favorite car: unmark it, in capitals
+#: src/texts.cpp:52
+#, max-length:30
+msgctxt "menu.RemoveFavorite"
+msgid "REMOVE FROM FAVORITES"
+msgstr ""
+
+#. the group tab of the cars of a decade (sorted by year); {decade} is its first year, as 1990
+#: src/texts.cpp:59
+#, max-length:18
+msgctxt "tab.Decade"
+msgid "{decade}s"
+msgstr ""

@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: GridCarMenu\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "mod.description"
+msgid "Shows the Autoshow and My Cars as a grid of car tiles instead of a single row."
+msgstr "オートショーとマイカーを1列ではなく、クルマのタイルのグリッドで表示します。"
+
+msgctxt "row.Grid.description"
+msgid "Autoshow and My Cars as a grid of tiles."
+msgstr "オートショーとマイカーをタイルのグリッドで表示。"
+
+msgctxt "row.Picture.label"
+msgid "Car pictures"
+msgstr "クルマの写真"
+
+msgctxt "row.Picture.description"
+msgid "The picture of each car on the tiles: from the front, or from the side."
+msgstr "タイルに表示する各クルマの写真（正面または側面）。"
+
+msgctxt "row.Picture.choice.0"
+msgid "Front"
+msgstr "正面"
+
+msgctxt "row.Picture.choice.1"
+msgid "Side"
+msgstr "側面"
+
+msgctxt "tab.BuyCar"
+msgid "BUY CAR"
+msgstr "クルマの購入"
+
+msgctxt "tab.CurrentCar"
+msgid "CURRENT CAR"
+msgstr "現在のクルマ"
+
+msgctxt "tab.Recommended"
+msgid "RECOMMENDED"
+msgstr "お勧め"
+
+msgctxt "tab.OtherCars"
+msgid "OTHER CARS"
+msgstr "その他のクルマ"
+
+msgctxt "tab.Under10K"
+msgid "UNDER 10K"
+msgstr "10K未満"
+
+msgctxt "tab.Decade"
+msgid "{decade}s"
+msgstr "{decade}年代"
+
+msgctxt "filter.Unowned"
+msgid "UNOWNED"
+msgstr "未所有"
+
+msgctxt "filter.Favorites"
+msgid "FAVORITES"
+msgstr "お気に入り"
+
+msgctxt "menu.AddFavorite"
+msgid "ADD AS FAVORITE"
+msgstr "お気に入りに追加"
+
+msgctxt "menu.RemoveFavorite"
+msgid "REMOVE FROM FAVORITES"
+msgstr "お気に入りから削除"

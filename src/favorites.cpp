@@ -14,6 +14,7 @@
 #include "favorites.hpp"
 
 #include "gamecore.hpp"
+#include "texts.hpp"
 
 #include <windows.h>
 
@@ -41,21 +42,8 @@ std::mutex g_mu;
 std::unordered_set<std::wstring> g_favs;   // the favorite cars' keys (car_key)
 
 // ---- the game's text -----------------------------------------------------------------------------
-using LocIdFn  = uint32_t (*)(const char* ids_name);                         // game+0x123D4B0: hash of an IDS_ name
-using LocStrFn = void** (*)(void** out, const char* table, uint32_t id);    // game+0x123A570: a LocString
 void loc_release(void* s) {
-    if (s) (*reinterpret_cast<void (***)(void*)>(s))[3](s);   // vtable +0x18
-}
-void* loc_string(const char* table, const char* ids) {
-    void* s = nullptr;
-    const uint32_t id = reinterpret_cast<LocIdFn>(g_b + 0x123D4B0)(ids);
-    reinterpret_cast<LocStrFn>(g_b + 0x123A570)(&s, table, id);
-    return s;
-}
-// A display string's text (IDisplayString vtable +0x38), or "".
-std::wstring display_text(void* s) {
-    const wchar_t* t = s ? (*reinterpret_cast<const wchar_t* (***)(void*)>(s))[7](s) : nullptr;
-    return t ? t : L"";
+    if (s) (*reinterpret_cast<void (***)(void*)>(s))[3](s);   // IDisplayString Release (vtable +0x18)
 }
 // A display string of our own text: a CUserString (vtable game+0x2EB0EA0; text +0x08, its capacity +0x10, references
 // +0x14), filled by game+0x12467B0(string, text, -1). With one reference, for loc_release.
@@ -184,16 +172,12 @@ void add_filters(EntryVector* v) {
     if (!owned) return;
     const size_t at = static_cast<size_t>(owned - v->begin) + 1;
     const int kind  = owned->kind;
-    // FAVORITES: the game's own "Favorites" (Clan.str, translated), in capitals as OWNED and AFFORDABLE are.
-    // UNOWNED: the game has no such text, so it's English.
-    void* fav_loc = loc_string("Clan", "IDS_Favorites");
-    std::wstring fav = display_text(fav_loc);
-    loc_release(fav_loc);
-    if (fav.empty()) fav = L"Favorites";
-    CharUpperBuffW(fav.data(), static_cast<DWORD>(fav.size()));
-    for (auto [text, column] : {std::pair<std::wstring, const char*>{fav, kColFavorite}, {L"UNOWNED", kColUnowned}}) {
+    // The mod's text (texts.cpp), in the game's language. The game's own "Favorites" (Clan.str) is a club list's in
+    // some languages ("favorite contacts" in Polish), and English in others.
+    for (auto [label, column] : {std::pair<std::wstring, const char*>{text(kTextFavorites), kColFavorite},
+                                 {text(kTextUnowned), kColUnowned}}) {
         FilterEntry e{};
-        e.label  = user_string(text);
+        e.label  = user_string(label);
         e.kind   = kind;
         e.column = column;
         e.value  = 1;
@@ -228,7 +212,8 @@ ShowFn g_show_orig = nullptr;
 void* g_menu_car   = nullptr;   // the car the menu is open for (game+0xCCF600's record)
 
 void add_menu_item(void* list, void* car) {
-    void* label = loc_string("Storefront", is_favorite(car) ? "IDS_RemoveAsFavorite" : "IDS_AddAsFavorite");
+    // The mod's text (texts.cpp): the game's own (Storefront.str) is English in Dutch and Korean.
+    void* label = user_string(text(is_favorite(car) ? kTextRemoveFavorite : kTextAddFavorite));
     int action  = kAction;
     void* item  = nullptr;
     reinterpret_cast<void** (*)(void**, int*, void**)>(g_b + 0xCBE780)(&item, &action, &label);
