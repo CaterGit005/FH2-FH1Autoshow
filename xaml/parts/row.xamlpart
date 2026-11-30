@@ -1,0 +1,11 @@
+<!-- Level 1: the brand's cars in one row, where the game's carousel was -->
+                        <Grid KeyboardNavigation.DirectionalNavigation="Contained"
+                              Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis}}">
+                            <local:CommonListBox x:Name="CarRow"
+                                                 Style="{StaticResource GCM_Style_CarRowList}"
+                                                 ItemsSource="{Binding Items, ElementName=List}"
+                                                 SelectedIndex="{Binding SelectedIndex, ElementName=List, Mode=TwoWay}"
+                                                 VerticalAlignment="Top"
+                                                 Margin="0,4,0,0"
+                                                 Height="172" />
+                        </Grid>

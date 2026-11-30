@@ -25,62 +25,27 @@
             <local:StringVisConverter x:Key="GCM_StringVis_Inverse" InvertResult="True" />
             <Color x:Key="GCM_Color_Bar">#FF1B2A36</Color>
             <Color x:Key="GCM_Color_SubText">#FF6A747D</Color>
-            <!-- The stat number's column next to each bar: the game's is 78 wide, too narrow for its big digits ("9.8"),
-                 which then run over the bar's end. -->
-            <!-- A group tab: a Button only so FH2 Mouse & Keyboard can click it (its Tag says what the click presses); it can't
-                 take the focus and draws nothing of its own. -->
-            <Style x:Key="GCM_Style_Button_Tab" TargetType="{x:Type Button}">
-                <Setter Property="Focusable" Value="False" />
-                <Setter Property="IsTabStop" Value="False" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="{x:Type Button}">
-                            <ContentPresenter />
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-            <!-- A stat row (label, bar, number) for the game's A_Style_Control_CarStatsItem_* styles. Theirs sizes the bar to
-                 the StackPanel around it, which grows with the bar: once wide, the bar stays wide and runs under the number.
-                 Here that StackPanel is in a Grid column that can't take the number's 100 px. -->
-            <ControlTemplate x:Key="GCM_Template_CarStatsItem" TargetType="Control">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="100" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Vertical" ClipToBounds="True">
-                        <local:FZTextBlock Style="{Binding Tag, RelativeSource={RelativeSource FindAncestor, AncestorType=ItemsControl}}"
-                                           Text="{Binding (local:BindingProxy.B), RelativeSource={RelativeSource TemplatedParent}}" />
-                        <local:DeltaProgressBar Style="{Binding (local:BindingProxy.C), RelativeSource={RelativeSource TemplatedParent}}" />
-                    </StackPanel>
-                    <local:FZTextBlock Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right"
-                                       Text="{Binding (local:BindingProxy.A), RelativeSource={RelativeSource TemplatedParent}}"
-                                       TextAlignment="Right"
-                                       Tag="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                       Style="{Binding (local:BindingProxy.B), RelativeSource={RelativeSource FindAncestor, AncestorType=ItemsControl}}" />
-                </Grid>
-            </ControlTemplate>
 
-            <Style x:Key="GCM_Style_ListBoxItem_CarTile" TargetType="{x:Type ListBoxItem}">
+            <!-- ===== The brand menu: one tile per brand (the first car of each brand has it; the others are drawn empty) ===== -->
+            <Style x:Key="GCM_Style_ListBoxItem_BrandTile" TargetType="{x:Type ListBoxItem}">
                 <Setter Property="Width" Value="343"/>
                 <Setter Property="Height" Value="232"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type ListBoxItem}">
                             <ControlTemplate.Resources>
-<Storyboard x:Key="GCM_SelectStory">
+            <Storyboard x:Key="GCMB_SelectStory">
                 <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" Storyboard.TargetName="ScaledContainer">
-                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.065"/>
+                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.045"/>
                 </DoubleAnimationUsingKeyFrames>
                 <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" Storyboard.TargetName="ScaledContainer">
-                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.065"/>
+                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.045"/>
                 </DoubleAnimationUsingKeyFrames>
                 <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Opacity)" Storyboard.TargetName="FocusHighlight">
                     <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1"/>
                 </DoubleAnimationUsingKeyFrames>
             </Storyboard>
-            <Storyboard x:Key="GCM_DeselectStory">
+            <Storyboard x:Key="GCMB_DeselectStory">
                 <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" Storyboard.TargetName="ScaledContainer">
                     <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.0"/>
                 </DoubleAnimationUsingKeyFrames>
@@ -91,14 +56,11 @@
                     <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="0"/>
                 </DoubleAnimationUsingKeyFrames>
             </Storyboard>
-
-            
-            
                             </ControlTemplate.Resources>
-                            <!-- 223 high in its 232 px row: the 9 px between rows is the gap between a group's columns too -->
-                            <Canvas x:Name="OuterContainer" Width="289" Height="223" Margin="8,4,8,5">
-                    <Grid x:Name="ScaledContainer" Width="289" Height="223" RenderTransformOrigin="0.5,0.5" local:ZPanel.ZOffset="0" ClipToBounds="False">
-                        <Grid.RenderTransform>
+                            <Canvas x:Name="OuterContainer" Width="289" Height="218" Margin="8,7,8,7"
+                                    Visibility="{Binding FH2Mod_Text_GridCarMenu_Hide, Converter={StaticResource GCM_StringVis_Inverse}}">
+                                <Grid x:Name="ScaledContainer" Width="289" Height="218" RenderTransformOrigin="0.5,0.5" local:ZPanel.ZOffset="0" ClipToBounds="False">
+                                    <Grid.RenderTransform>
                             <TransformGroup>
                                 <ScaleTransform/>
                                 <SkewTransform/>
@@ -107,71 +69,154 @@
                             </TransformGroup>
                         </Grid.RenderTransform>
 
-                        <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Tile_Background}" />
+                                    <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Tile_Background}" />
 
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="34" />
-                            </Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="38" />
+                                        </Grid.RowDefinitions>
 
-                            <!-- The game's ellipsis goes wrong on a name much longer than the tile (smaller and cut short): GridCarMenu
-                                 gives those names cut to the tile (FH2Mod_Text_GridCarMenu_LongName, empty for every other car) -->
-                            <Grid Grid.Row="0" Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
-                                <local:FZTextBlock Text="{Binding DisplayName, Converter={StaticResource A_StringToUpper}}"
-                                               Visibility="{Binding FH2Mod_Text_GridCarMenu_LongName, Converter={StaticResource GCM_StringVis_Inverse}}"
-                                               Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                               Color="{StaticResource A_Color_Tile_Text}"
-                                               TextTrimming="CharacterEllipsis"
-                                               Width="265" TextAlignment="Center"
-                                               HorizontalAlignment="Center"
-                                               Margin="12,4,12,0" />
-                                <local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_LongName}"
-                                               Visibility="{Binding FH2Mod_Text_GridCarMenu_LongName, Converter={StaticResource GCM_StringVis}, FallbackValue=Collapsed}"
-                                               Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                               Color="{StaticResource A_Color_Tile_Text}"
-                                               TextTrimming="CharacterEllipsis"
-                                               Width="265" TextAlignment="Center"
-                                               HorizontalAlignment="Center"
-                                               Margin="12,4,12,0" />
-                            </Grid>
+                                        <!-- The brand's name (the game's own "Recommended" for the recommended cars) -->
+                                        <Grid Grid.Row="0" Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
+                                            <local:FZTextBlock Text="{Binding MakeName, Converter={StaticResource A_StringToUpper}}"
+                                                               Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis_Inverse}}"
+                                                               Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                                               Color="{StaticResource A_Color_Tile_Text}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Width="265" TextAlignment="Center" HorizontalAlignment="Center"
+                                                               Margin="12,8,12,0" />
+                                            <local:FZTextBlock Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}"
+                                                               Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis}}"
+                                                               Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                                               Color="{StaticResource A_Color_Tile_Text}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Width="265" TextAlignment="Center" HorizontalAlignment="Center"
+                                                               Margin="12,8,12,0" />
+                                        </Grid>
 
-                            <StackPanel Grid.Row="1" Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,-8,0,0">
-                                <local:FZTextBlock Text="{Binding Year}"
-                                                   Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                                   FontSize="23"
-                                                   Color="{StaticResource GCM_Color_SubText}" />
-                                <local:FZTextBlock Text="{Binding MakeName, Converter={StaticResource A_StringToUpper}}"
-                                                   Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                                   FontSize="23"
-                                                   Color="{StaticResource GCM_Color_SubText}"
-                                                   MaxWidth="200"
-                                                   Stretch="Uniform" StretchDirection="DownOnly"
-                                                   Margin="7,0,0,0" />
-                            </StackPanel>
+                                        <!-- The brand's logo (a star for the recommended cars) -->
+                                        <Grid Grid.Row="1" Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
+                                            <local:FZMaterial ImageSource="{Binding ManufacturerIcon}"
+                                                              Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis_Inverse}}"
+                                                              Margin="36,4,36,8" />
+                                            <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Star.png"
+                                                              Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis}}"
+                                                              Color="{StaticResource GCM_Color_Bar}"
+                                                              Width="90" Height="90" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
 
-                            <Grid Grid.Row="2">
-                                <!-- "Purchase car" and "Rental cars": the game's icon for them (as on the page's left panel), in the
-                                     status icons' colour, instead of a car picture (they have no side one) -->
-                                <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Data_Bound/Anthem/CarSelect/Buy_Cars_Main_Logo.png"
-                                                  Color="#dc111111" Margin="0,4,0,8" MaxHeight="110" Stretch="Uniform"
-                                                  Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
-                                <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Data_Bound/Anthem/CarSelect/Rental_Main_Logo.png"
-                                                  Color="#dc111111" Margin="0,4,0,8" MaxHeight="110" Stretch="Uniform"
-                                                  Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
-                                <local:FZMaterial ImageSource="{Binding SmallThumbnail}"
-                                                  Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}"
-                                                  Margin="8,0,8,2" MaxHeight="128"
-                                                  HorizontalAlignment="Center"
+                                        <!-- The page's buttons (buy a car, rental cars): their icon -->
+                                        <Grid Grid.Row="1">
+                                            <local:FZMaterial ImageSource="{Binding SmallThumbnail}" Margin="8,0,8,2" MaxHeight="128" HorizontalAlignment="Center"
+                                                  Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}"
                                                   Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
+                                <local:FZMaterial ImageSource="{Binding SmallThumbnail}" Margin="8,0,8,2" MaxHeight="128" HorizontalAlignment="Center"
+                                                  Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}"
+                                                  Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
+                                        </Grid>
 
-                                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Margin="0,0,6,3">
-                                    <!-- A favorite car (GridCarMenu: My Cars' "Add as favorite"): a heart, in the other icons' colour -->
-                                    <Path Width="25" Height="25" Stretch="Uniform" Fill="#dc111111" Margin="0,0,2,0"
-                                          Visibility="{Binding FH2Mod_Text_GridCarMenu_Fav, Converter={StaticResource GCM_StringVis}, FallbackValue=Collapsed}"
-                                          Data="M17.0,13.0 L17.0,12.7 L17.3,11.7 L17.9,10.3 L19.0,8.7 L20.6,7.3 L22.7,6.4 L25.0,6.1 L27.4,6.5 L29.6,7.6 L31.4,9.4 L32.6,11.6 L33.0,14.0 L32.6,16.5 L31.4,18.9 L29.6,21.3 L27.4,23.5 L25.0,25.6 L22.7,27.6 L20.6,29.5 L19.0,31.3 L17.9,32.8 L17.3,34.0 L17.0,34.7 L17.0,35.0 L17.0,34.7 L16.7,34.0 L16.1,32.8 L15.0,31.3 L13.4,29.5 L11.3,27.6 L9.0,25.6 L6.6,23.5 L4.4,21.3 L2.6,18.9 L1.4,16.5 L1.0,14.0 L1.4,11.6 L2.6,9.4 L4.4,7.6 L6.6,6.5 L9.0,6.1 L11.3,6.4 L13.4,7.3 L15.0,8.7 L16.1,10.3 L16.7,11.7 L17.0,12.7 Z" />
+                                        <Grid Grid.Row="2" Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
+                                            <local:FZMaterial Color="{StaticResource GCM_Color_Bar}" />
+                                            <local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Count}"
+                                                               Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                                               FontSize="21"
+                                                               Color="{StaticResource A_Color_Header_Text}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <local:FZTextBlock Grid.Row="2" Text="{local:Loc CarFlow.IDS_PurchaseCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
+                                           Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                        <local:FZTextBlock Grid.Row="2" Text="{local:Loc CarFlow.IDS_RentalCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
+                                           Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                                    </Grid>
+
+                                    <Border x:Name="FocusHighlight" Opacity="0" BorderThickness="5" IsHitTestVisible="False">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="{StaticResource A_Color_TileSelected_Background}" />
+                                        </Border.BorderBrush>
+                                    </Border>
+                                </Grid>
+                            </Canvas>
+                            <ControlTemplate.Triggers>
+                                <DataTrigger Binding="{Binding (Selector.IsSelected), RelativeSource={RelativeSource Self}}" Value="True">
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard x:Name="GCMB_Hide_BeginStoryboard" HandoffBehavior="SnapshotAndReplace" Storyboard="{StaticResource GCMB_DeselectStory}"/>
+                                    </DataTrigger.ExitActions>
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard x:Name="GCMB_Show_BeginStoryboard" HandoffBehavior="SnapshotAndReplace" Storyboard="{StaticResource GCMB_SelectStory}"/>
+                                    </DataTrigger.EnterActions>
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- ===== The car row: the cars of one brand, white tiles as in the game's carousel ===== -->
+            <Style x:Key="GCM_Style_ListBoxItem_RowTile" TargetType="{x:Type ListBoxItem}">
+                <Setter Property="Width" Value="232"/>
+                <Setter Property="Height" Value="172"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                            <ControlTemplate.Resources>
+            <Storyboard x:Key="GCMR_SelectStory">
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" Storyboard.TargetName="ScaledContainer">
+                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.06"/>
+                </DoubleAnimationUsingKeyFrames>
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" Storyboard.TargetName="ScaledContainer">
+                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.06"/>
+                </DoubleAnimationUsingKeyFrames>
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Opacity)" Storyboard.TargetName="FocusHighlight">
+                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1"/>
+                </DoubleAnimationUsingKeyFrames>
+            </Storyboard>
+            <Storyboard x:Key="GCMR_DeselectStory">
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" Storyboard.TargetName="ScaledContainer">
+                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.0"/>
+                </DoubleAnimationUsingKeyFrames>
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" Storyboard.TargetName="ScaledContainer">
+                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.0"/>
+                </DoubleAnimationUsingKeyFrames>
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Opacity)" Storyboard.TargetName="FocusHighlight">
+                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="0"/>
+                </DoubleAnimationUsingKeyFrames>
+            </Storyboard>
+                            </ControlTemplate.Resources>
+                            <Canvas x:Name="OuterContainer" Width="216" Height="160" Margin="8,6,8,6">
+                                <Grid x:Name="ScaledContainer" Width="216" Height="160" RenderTransformOrigin="0.5,0.5" local:ZPanel.ZOffset="0" ClipToBounds="False">
+                                    <Grid.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform/>
+                                <RotateTransform/>
+                                <TranslateTransform/>
+                            </TransformGroup>
+                        </Grid.RenderTransform>
+
+                                    <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Tile_Background}" />
+
+                                    <Grid>
+                                        <Grid Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
+                                            <local:FZMaterial ImageSource="{Binding SmallThumbnail}"
+                                                              Margin="8,8,8,18" MaxHeight="130"
+                                                              HorizontalAlignment="Center"
+                                                              Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
+                                        </Grid>
+
+                                        <Grid>
+                                            <local:FZMaterial ImageSource="{Binding SmallThumbnail}" Margin="8,8,8,40" MaxHeight="110" HorizontalAlignment="Center"
+                                                  Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}"
+                                                  Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
+                                <local:FZMaterial ImageSource="{Binding SmallThumbnail}" Margin="8,8,8,40" MaxHeight="110" HorizontalAlignment="Center"
+                                                  Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}"
+                                                  Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
+                                        </Grid>
+
+                                        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Margin="0,0,6,9">
                                     <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Star.png"
                                                       Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIcon}"
                                                       Visibility="{Binding IsRecommended, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
@@ -185,74 +230,28 @@
                                                       Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIcon}"
                                                       Visibility="{Binding IsDLC, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
                                 </StackPanel>
-
-                                <StackPanel HorizontalAlignment="Left" VerticalAlignment="Bottom" Orientation="Horizontal" Margin="6,0,0,3">
-                                    <ContentControl Style="{StaticResource A_Style_ContentControl_Blammo_Free}"
-                                                    VerticalAlignment="Bottom" RenderTransformOrigin="0.5,0.5"
-                                                    Visibility="{Binding IsFree, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}">
-                                        <ContentControl.LayoutTransform>
-                                            <TransformGroup>
-                                                <ScaleTransform ScaleX="0.65" ScaleY="0.65"/>
-                                                <SkewTransform/>
-                                                <RotateTransform/>
-                                            </TransformGroup>
-                                        </ContentControl.LayoutTransform>
-                                    </ContentControl>
-                                    <ContentControl Style="{StaticResource A_Style_ContentControl_Blammo_New}"
-                                                    VerticalAlignment="Bottom" RenderTransformOrigin="0.5,0.5"
-                                                    Visibility="{Binding IsNew, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}">
-                                        <ContentControl.LayoutTransform>
-                                            <TransformGroup>
-                                                <ScaleTransform ScaleX="0.65" ScaleY="0.65"/>
-                                                <SkewTransform/>
-                                                <RotateTransform/>
-                                            </TransformGroup>
-                                        </ContentControl.LayoutTransform>
-                                    </ContentControl>
-                                </StackPanel>
-                            </Grid>
-
-                            <Grid Grid.Row="3" Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
-                                <local:FZMaterial Color="{StaticResource GCM_Color_Bar}" />
-                                <local:FZTextBlock Text="{Binding CarBucket, Converter={StaticResource A_StringToUpper}}"
-                                                   Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                                   FontSize="21"
-                                                   Color="{StaticResource A_Color_Header_Text}"
-                                                   Stretch="Uniform" StretchDirection="DownOnly"
-                                                   MaxWidth="160"
-                                                   HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                   Margin="10,0,0,0" />
-                                <Control Style="{StaticResource A_Style_Control_PIDisplay_Mini}"
-                                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                                         Margin="0,0,8,0">
-                                    <Control.LayoutTransform>
-                                        <ScaleTransform ScaleX="0.78" ScaleY="0.78" />
-                                    </Control.LayoutTransform>
-                                </Control>
-                            </Grid>
-                        <!-- The page's buttons (buy a car, rental cars): their icon and the game's own title, no car details -->
-                        <local:FZTextBlock Grid.Row="3" Text="{local:Loc CarFlow.IDS_PurchaseCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
+                                        <local:FZTextBlock Grid.Row="0" Text="{local:Loc CarFlow.IDS_PurchaseCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" Margin="12,0,12,8" VerticalAlignment="Bottom"
                                            Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
-                        <local:FZTextBlock Grid.Row="3" Text="{local:Loc CarFlow.IDS_RentalCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
+                        <local:FZTextBlock Grid.Row="0" Text="{local:Loc CarFlow.IDS_RentalCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" Margin="12,0,12,8" VerticalAlignment="Bottom"
                                            Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
-                        </Grid>
+                                    </Grid>
 
-                        <Border x:Name="FocusHighlight" Opacity="0" BorderThickness="5" IsHitTestVisible="False">
-                            <Border.BorderBrush>
-                                <SolidColorBrush Color="{StaticResource A_Color_TileSelected_Background}" />
-                            </Border.BorderBrush>
-                        </Border>
-                    </Grid>
-                </Canvas>
+                                    <Border x:Name="FocusHighlight" Opacity="0" BorderThickness="0,0,0,7" IsHitTestVisible="False">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="{StaticResource A_Color_TileSelected_Background}" />
+                                        </Border.BorderBrush>
+                                    </Border>
+                                </Grid>
+                            </Canvas>
                             <ControlTemplate.Triggers>
                                 <DataTrigger Binding="{Binding (Selector.IsSelected), RelativeSource={RelativeSource Self}}" Value="True">
                                     <DataTrigger.ExitActions>
-                                        <BeginStoryboard x:Name="GCM_Hide_BeginStoryboard" HandoffBehavior="SnapshotAndReplace" Storyboard="{StaticResource GCM_DeselectStory}"/>
+                                        <BeginStoryboard x:Name="GCMR_Hide_BeginStoryboard" HandoffBehavior="SnapshotAndReplace" Storyboard="{StaticResource GCMR_DeselectStory}"/>
                                     </DataTrigger.ExitActions>
                                     <DataTrigger.EnterActions>
-                                        <BeginStoryboard x:Name="GCM_Show_BeginStoryboard" HandoffBehavior="SnapshotAndReplace" Storyboard="{StaticResource GCM_SelectStory}"/>
+                                        <BeginStoryboard x:Name="GCMR_Show_BeginStoryboard" HandoffBehavior="SnapshotAndReplace" Storyboard="{StaticResource GCMR_SelectStory}"/>
                                     </DataTrigger.EnterActions>
                                 </DataTrigger>
                             </ControlTemplate.Triggers>
@@ -261,8 +260,8 @@
                 </Setter>
             </Style>
 
-            <Style x:Key="GCM_Style_CarGridList" TargetType="{x:Type local:CommonListBox}">
-                <Setter Property="ItemContainerStyle" Value="{StaticResource GCM_Style_ListBoxItem_CarTile}"/>
+            <Style x:Key="GCM_Style_BrandGridList" TargetType="{x:Type local:CommonListBox}">
+                <Setter Property="ItemContainerStyle" Value="{StaticResource GCM_Style_ListBoxItem_BrandTile}"/>
                 <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
                 <Setter Property="ScrollViewer.CanContentScroll" Value="true"/>
                 <Setter Property="Template">
@@ -271,6 +270,23 @@
                             <Border Background="{x:Null}" Width="1396" Height="720" VerticalAlignment="Top">
                                 <ScrollViewer Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
                                     <local:VirtualizingTilePanel Margin="0,12,12,12" Height="696" ChildWidth="305" ChildHeight="232" IsItemsHost="True" />
+                                </ScrollViewer>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="GCM_Style_CarRowList" TargetType="{x:Type local:CommonListBox}">
+                <Setter Property="ItemContainerStyle" Value="{StaticResource GCM_Style_ListBoxItem_RowTile}"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="ScrollViewer.CanContentScroll" Value="true"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type local:CommonListBox}">
+                            <Border Background="{x:Null}" Width="1396" Height="172" VerticalAlignment="Top">
+                                <ScrollViewer Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                                    <local:VirtualizingTilePanel Margin="0" Height="172" ChildWidth="232" ChildHeight="172" IsItemsHost="True" />
                                 </ScrollViewer>
                             </Border>
                         </ControlTemplate>
@@ -533,644 +549,304 @@
             <Grid Style="{StaticResource A_Style_FrameworkElement_ScreenTilt}">
                 <Grid Style="{StaticResource A_Style_FrameworkElement_DefaultTransition_0}">
                     <StackPanel Margin="0, 24, 0, 0">
+                        <ContentControl x:Name="TitleBlock"
+                                        Style="{StaticResource A_Style_ContentControl_ScreenTitleBlock}"
+                                        Content="{Binding Title}"
+                                        Tag="{Binding SubTitle}"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Top"/>
+
+<!-- The game's own ItemsSelector keeps the input and the selection; it is invisible and takes no room.
+                             Both grids (the brand menu and the car row) show its cars and follow its selection. -->
                         <Grid>
-                            <!-- The title, then the tabs: they start at the grid's left edge (368), or after a title longer than that
-                                 (a translation's "Buy car" can be). -->
-                            <Grid Width="1764" HorizontalAlignment="Left">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="368" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <ContentControl x:Name="TitleBlock"
-                                            Style="{StaticResource A_Style_ContentControl_ScreenTitleBlock}"
-                                            Content="{Binding Title}"
-                                            Tag="{Binding SubTitle}"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Top"/>
-                            <!-- Group tabs, the game's tab bar look (Global_Controls.xaml A_Style_Button_TabTitle): the group before the selected
-                                 car's (or all of them when they fit), the selected car's (highlighted) and the ones after it, across the grid's width. Texts from
-                                 GridCarMenu; hidden while the cars aren't grouped. -->
-                            <!-- FallbackValue: without GridCarMenu's page texts (an FH2 Mod Platform older than API 11) the strip stays hidden. -->
-                            <Grid Grid.Column="1" VerticalAlignment="Bottom" Height="57"
-                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0, Converter={StaticResource GCM_StringVis}, FallbackValue=Collapsed}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <local:FZMaterial Grid.ColumnSpan="3" Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Style="{StaticResource A_Style_Button_TabTitleLB}" Focusable="False" IsTabStop="False" Tag="FH2Mouse:LB 1" />
-                                    <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                </StackPanel>
-                                <Grid Grid.Column="1" ClipToBounds="True">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab0Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab0}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab0}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab0Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab1Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab1}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab1}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab1Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab2Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab2}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab2}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab2Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab3Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab3}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab3}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab3Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab4Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab4}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab4}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab4Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab5Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab5}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab5}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab5Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab6Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab6}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab6}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab6Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab7Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab7}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab7}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab7Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab8Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab8}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab8}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab8Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab9Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab9}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab9}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab9Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab10Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab10}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab10}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab10Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab11Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab11}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab11}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab11Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab12Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab12}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab12}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab12Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                        <Button Style="{StaticResource GCM_Style_Button_Tab}" Tag="{Binding FH2Mod_Text_GridCarMenu_Tab13Click}" Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13, Converter={StaticResource GCM_StringVis}}"><StackPanel Orientation="Horizontal">
-                                            <Grid Height="57">
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Unselected}" />
-                                                <local:FZMaterial Color="{StaticResource A_Color_Ribbon_Selected}"
-                                                                  Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Sel, Converter={StaticResource GCM_StringVis}}" />
-                                                <Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab13}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Sel, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="{StaticResource A_Color_Tile_Background}" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Rec, Converter={StaticResource GCM_StringVis_Inverse}}"><Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Buy, Converter={StaticResource GCM_StringVis_Inverse}}"><local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Tab13}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" /></Grid></Grid>
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Rec, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Sel, Converter={StaticResource GCM_StringVis}}">
-                                                        <local:FZTextBlock Visibility="{Binding FH2Mod_Text_GridCarMenu_Tab13Buy, Converter={StaticResource GCM_StringVis}}" Text="{local:Loc ScreenTitles.IDS_BuyCar}" Style="{StaticResource A_Style_FZTextBlock_AnthemB}" FontSize="30" Color="Black" Margin="18,0" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                        </StackPanel></Button>
-                                    </StackPanel>
-                                </Grid>
-                                <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                    <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Divider}" />
-                                    <Button Style="{StaticResource A_Style_Button_TabTitleRB}" Focusable="False" IsTabStop="False" Tag="FH2Mouse:RB 1" />
-                                </StackPanel>
-                            </Grid>
-                        </Grid>
-                                                    </Grid>
-
-                        <Grid Margin="0, 12, 0, 0" Height="720">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="360" />
-                                <ColumnDefinition Width="8" />
-                                <ColumnDefinition />
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Info column: what used to be the left, centre and right panels -->
-                            <Grid x:Name="CentreContent"
-                                  Grid.Column="0"
-                                  VerticalAlignment="Top"
-                                  Margin="0,12,0,0"
-                                  DataContext="{Binding SelectedItem, ElementName=List}"
-                                  Height="696">
-
-                                <Grid x:Name="LeftPanel">
-                                    <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_GlassPanel_Background}" />
-
-                                    <DockPanel LastChildFill="True">
-                                        <Grid DockPanel.Dock="Bottom">
-                                            <local:FZMaterial VerticalAlignment="Top"
-                                                              Style="{StaticResource A_Style_FZMaterial_Panel_Divider}"
-                                                              Height="2" />
-                                            <!-- Text to be shown when a special button is selected -->
-                                            <StackPanel x:Name="SpecialItemInfo"
-                                                        Margin="30"
-                                                        VerticalAlignment="Top"
-                                                        Visibility="Hidden">
-                                                <local:FZTextBlock x:Name="SpecialItemInfoTitle"
-                                                           HorizontalAlignment="Left"
-                                                           Style="{StaticResource A_Style_TextBlock_CarSelect_Cost}"
-                                                           FontSize="30" />
-                                                <local:FZTextBlock x:Name="SpecialItemInfoDesc"
-                                                           HorizontalAlignment="Left"
-                                                           Style="{StaticResource A_Style_TextBlock_CarSelect_Cost}"
-                                                           Color="{StaticResource A_Color_InactiveHeader_Text}"
-                                                           TextWrapping="Wrap"
-                                                           FontSize="30" MaxHeight="110" />
-                                            </StackPanel>
-
-                                            <Grid Style="{StaticResource A_Style_FrameworkElement_CarSelect_CostSection}">
-                                                <Grid Visibility="{Binding ShowCost, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
-                                                    <Grid Visibility="{Binding AreTokensEnabled, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
-                                                        <Grid.RowDefinitions>
-                                                            <RowDefinition Height="100" />
-                                                            <RowDefinition Height="100" />
-                                                        </Grid.RowDefinitions>
-
-                                                        <Grid Grid.Row="0" x:Name="CreditsCostBlock">
-                                                            <local:FZMaterial VerticalAlignment="Top"
-                                                                              Style="{StaticResource A_Style_FZMaterial_Panel_Divider}"
-                                                                              Height="2" />
-                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                                <local:FZMaterial ImageSource="{StaticResource A_ImageSource_CreditIcon}" Width="40" Height="40" />
-                                                                <local:FZTextBlock Text="{Binding CarCreditCost, ConverterParameter=money, Converter={StaticResource A_Converter_NumUnit}, FallbackValue=0}"
-                                                                           Style="{StaticResource A_Style_TextBlock_CarSelect_Cost}"
-                                                                           Margin="10, 0, 0, 0" />
-                                                            </StackPanel>
-                                                        </Grid>
-
-                                                        <Grid Grid.Row="1" x:Name="TokensCostBlock">
-                                                            <local:FZMaterial VerticalAlignment="Top"
-                                                                              Style="{StaticResource A_Style_FZMaterial_Panel_Divider}"
-                                                                              Height="2" />
-                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                                <local:FZMaterial ImageSource="{StaticResource A_ImageSource_TokenIcon}" Width="40" Height="40" />
-                                                                <local:FZTextBlock Text="{Binding CarTokenCost, ConverterParameter=tokenmoney, Converter={StaticResource A_Converter_NumUnit}, FallbackValue=0}"
-                                                                           Style="{StaticResource A_Style_TextBlock_CarSelect_Cost}"
-                                                                           Margin="10, 0, 0, 0" />
-                                                            </StackPanel>
-                                                        </Grid>
-                                                    </Grid>
-                                                </Grid>
-
-                                                <Grid Visibility="{Binding ShowCost, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
-                                                    <Grid Visibility="{Binding AreTokensEnabled, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}">
-                                                        <Grid x:Name="CreditsOnlyCostBlock" Height="100">
-                                                            <local:FZMaterial VerticalAlignment="Top"
-                                                                              Style="{StaticResource A_Style_FZMaterial_Panel_Divider}"
-                                                                              Height="2" />
-                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                                <local:FZMaterial ImageSource="{StaticResource A_ImageSource_CreditIcon}" Width="40" Height="40" />
-                                                                <local:FZTextBlock Text="{Binding CarCreditCost, ConverterParameter=money, Converter={StaticResource A_Converter_NumUnit}, FallbackValue=0}"
-                                                                           Style="{StaticResource A_Style_TextBlock_CarSelect_Cost}"
-                                                                           Margin="10, 0, 0, 0" />
-                                                            </StackPanel>
-                                                        </Grid>
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <Grid x:Name="FreePriceCostBlock" Height="100"
-                                                  Visibility="{Binding ShowCost, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
-                                                <local:FZTextBlock Text="{local:Loc InGameMarketplace.IDS_Free}"
-                                                                   Style="{StaticResource A_Style_TextBlock_CarSelect_Cost_Credits_Free}" />
-                                            </Grid>
-                                        </Grid>
-
-                                        <Grid DockPanel.Dock="Top" Height="150">
-                                            <local:FZMaterial x:Name="ManufacturerIcon"
-                                                              ImageSource="{Binding ManufacturerIcon}"
-                                                              Width="260" Height="120" Stretch="Uniform"
-                                                              Margin="0,15" />
-                                            <!-- The special buttons' icon (the page's visual states set it). The game's icons (Buy_Cars /
-                                                 Rental / All_Cars _Main_Logo) are all 377x316: 143 px wide at 120 high, drawn 8 px wider. -->
-                                            <local:FZMaterial x:Name="SpecialItemSideImage"
-                                                              ImageSource="{StaticResource A_BitmapImage_Blank}"
-                                                              Width="151" Height="120" Stretch="Fill"
-                                                              Margin="0,15"
-                                                              Visibility="Hidden"/>
-                                            <local:FZMaterial VerticalAlignment="Bottom"
-                                                              Style="{StaticResource A_Style_FZMaterial_Panel_Divider}"
-                                                              Height="2" />
-                                        </Grid>
-
-                                        <Grid x:Name="RightPanel" Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
-                                            <Grid>
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="115" />
-                                                    <RowDefinition Height="{StaticResource A_GridLength_DividerSize}" />
-                                                    <RowDefinition />
-                                                </Grid.RowDefinitions>
-
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="140" />
-                                                        <ColumnDefinition Width="{StaticResource A_GridLength_DividerSize}" />
-                                                        <ColumnDefinition />
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <Control x:Name="PIControl" Style="{StaticResource A_Style_Control_PIDisplay_Small}" VerticalAlignment="Center" />
-
-                                                    <Control x:Name="DriveTrainControl" Style="{StaticResource A_Style_Control_DriveTrainDisplay}"
-                                                             Grid.Column="2" />
-
-                                                    <Grid Grid.Column="1">
-                                                        <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Panel_Divider}" />
-                                                    </Grid>
-                                                </Grid>
-
-                                                <Grid Grid.Row="1">
-                                                    <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Panel_Divider}" />
-                                                </Grid>
-                                                <Grid x:Name="PerformanceInfo" Grid.Row="2">
-                                                    <Grid x:Name="PerformanceBars"
-                                                          Margin="24,16,24,16">
-                                                        <ItemsControl Style="{StaticResource A_Style_ItemsControl_CarStatPerformanceBars}"
-                                                                  local:BindingProxy.B="{StaticResource A_Style_FZTextBlock_PerformanceStatsDeltaText_CarStats}"
-                                                                  Tag="{StaticResource A_Style_FZTextBlock_PerformanceBarsLabel_CarStats}">
-                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Speed}" Template="{StaticResource GCM_Template_CarStatsItem}" />
-                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Handling}" Template="{StaticResource GCM_Template_CarStatsItem}" />
-                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Acceleration}" Template="{StaticResource GCM_Template_CarStatsItem}" />
-                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Launch}" Template="{StaticResource GCM_Template_CarStatsItem}" />
-                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Braking}" Template="{StaticResource GCM_Template_CarStatsItem}" />
-                                                        </ItemsControl>
-                                                    </Grid>
-
-                                                    <Grid x:Name="PerformanceStats"
-                                                          Margin="24,10,24,16"
-                                                          Visibility="Hidden">
-                                                        <Grid.RowDefinitions>
-                                                            <RowDefinition />
-                                                            <RowDefinition />
-                                                            <RowDefinition />
-                                                            <RowDefinition />
-                                                            <RowDefinition />
-                                                        </Grid.RowDefinitions>
-                                                        <ContentControl Template="{StaticResource A_ControlTemplate_PerformanceStatBar}" Tag="{local:Loc CarFlow.IDS_Stat_Power}" Content="{Binding SimPeakPower, ConverterParameter=power, Converter={StaticResource A_NumUnitConverter_PerformanceStats}}" Grid.Row="0" />
-                                                        <ContentControl Template="{StaticResource A_ControlTemplate_PerformanceStatBar}" Tag="{local:Loc CarFlow.IDS_Stat_Torque}" Content="{Binding SimPeakTorque, ConverterParameter=torque, Converter={StaticResource A_NumUnitConverter_PerformanceStats}}" Grid.Row="1" />
-                                                        <ContentControl Template="{StaticResource A_ControlTemplate_PerformanceStatBar}" Tag="{local:Loc CarFlow.IDS_Stat_Weight}" Content="{Binding CurbWeight, ConverterParameter=mass, Converter={StaticResource A_NumUnitConverter_PerformanceStats}}" Grid.Row="2" />
-                                                        <ContentControl Template="{StaticResource A_ControlTemplate_PerformanceStatBar}" Tag="{local:Loc CarFlow.IDS_Stat_Front}" Content="{Binding WeightDistribution, ConverterParameter=fracpercentage, Converter={StaticResource A_NumUnitConverter_PerformanceStats}}" Grid.Row="3" />
-                                                        <ContentControl Template="{StaticResource A_ControlTemplate_PerformanceStatBar}" Tag="{local:Loc CarFlow.IDS_Stat_Displacement}" Content="{Binding Displacement, ConverterParameter=volume, Converter={StaticResource A_NumUnitConverter_PerformanceStats}}" Grid.Row="4" />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                        </Grid>
-                                    </DockPanel>
-                                </Grid>
-
-                                <!-- The big picture panel is gone; its elements stay (hidden) because the page's visual states name them. -->
-                                <Grid x:Name="CentrePanel" Visibility="Collapsed" Width="0" Height="0">
-                                    <local:FZMaterial x:Name="SpecialItemLargeImage"
-                                                      Visibility="Hidden"
-                                                      ImageSource="{StaticResource A_BitmapImage_Blank}" />
-                                    <local:FZMaterial x:Name="BigCarThumbnail" />
-                                    <StackPanel x:Name="CarInformation" />
-                                </Grid>
-                            </Grid>
-
-                            <Grid Grid.Column="2" KeyboardNavigation.DirectionalNavigation="Contained">
-                                <!-- The game's own ItemsSelector keeps the input and the selection; it is invisible. -->
-                                <local:ItemsSelector x:Name="List"
+                            <local:ItemsSelector x:Name="List"
                                                  Style="{StaticResource A_Style_Carousel6ItemList}"
                                                  ItemsSource="{Binding Collection}"
                                                  Tag="{StaticResource A_ControlTemplate_Control_CarSelectCarouselItem}"
                                                  VerticalAlignment="Top"
+                                                 Margin="0,0,0,-100"
                                                  Width="100" Height="100" HorizontalAlignment="Left" Opacity="0" Focusable="False" IsTabStop="False" />
-                                <!-- What the player sees: a scrolling tile grid that follows the selector's selection. -->
-                                <local:CommonListBox x:Name="GridList"
-                                                 Style="{StaticResource GCM_Style_CarGridList}"
+                            <!-- Level 0: the brands -->
+                            <Grid Margin="0,12,0,0" Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis_Inverse}}">
+                                <local:CommonListBox x:Name="BrandGrid"
+                                                     Style="{StaticResource GCM_Style_BrandGridList}"
+                                                     ItemsSource="{Binding Items, ElementName=List}"
+                                                     SelectedIndex="{Binding SelectedIndex, ElementName=List, Mode=TwoWay}"
+                                                     VerticalAlignment="Top"
+                                                     Height="720" />
+                            </Grid>
+                        </Grid>
+
+                        <!-- Level 1: the game's own page (the car in big, its stats) -->
+                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis}}">
+                        <Grid x:Name="CentreContent"
+                              Margin="0, 12, 0, 0"
+                              DataContext="{Binding SelectedItem, ElementName=List}"
+                              Height="{StaticResource A_Double_CarSelect_CentreContentHeight}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="{StaticResource A_GridLength_CarSelect_CentreContentGaps}" />
+                                <ColumnDefinition Width="{StaticResource A_GridLength_CarSelect_LargeImageWidth}" />
+                                <ColumnDefinition Width="{StaticResource A_GridLength_CarSelect_CentreContentGaps}" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+
+                            <!--Left panel-->
+                            <Grid x:Name="LeftPanel"
+                                  Style="{StaticResource A_Style_Grid_CarSelect_DescriptionBlock}"
+                                  Grid.Column="0">
+                                <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_GlassPanel_Background}" />
+
+                                <DockPanel LastChildFill="True">
+                                    <Grid DockPanel.Dock="Bottom"
+                                          Height="200">
+                                        <local:FZMaterial VerticalAlignment="Top"
+                                                          Style="{StaticResource A_Style_FZMaterial_Panel_Divider}"
+                                                          Height="2" />
+                                        <!-- Text to be shown when a special button is selected -->
+                                        <StackPanel x:Name="SpecialItemInfo"
+                                                    Margin="30"
+                                                    VerticalAlignment="Top"
+                                                    Visibility="Hidden">
+                                            <local:FZTextBlock x:Name="SpecialItemInfoTitle"
+                                                       HorizontalAlignment="Left"
+                                                       Style="{StaticResource A_Style_TextBlock_CarSelect_Cost}"
+                                                       FontSize="30" />
+                                            <local:FZTextBlock x:Name="SpecialItemInfoDesc"
+                                                       HorizontalAlignment="Left"
+                                                       Style="{StaticResource A_Style_TextBlock_CarSelect_Cost}"
+                                                       Color="{StaticResource A_Color_InactiveHeader_Text}"
+                                                       TextWrapping="Wrap"
+                                                       FontSize="30" MaxHeight="110" />
+                                        </StackPanel>
+
+                                        <Grid Style="{StaticResource A_Style_FrameworkElement_CarSelect_CostSection}">
+                                            <Grid Visibility="{Binding ShowCost, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
+                                                <Grid Visibility="{Binding AreTokensEnabled, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="100" />
+                                                        <RowDefinition Height="100" />
+                                                    </Grid.RowDefinitions>
+
+                                                    <Grid Grid.Row="0"
+                                                          DockPanel.Dock="Top"
+                                                          x:Name="CreditsCostBlock">
+                                                        <local:FZMaterial VerticalAlignment="Top"
+                                                                          Style="{StaticResource A_Style_FZMaterial_Panel_Divider}"
+                                                                          Height="2" />
+                                                        <StackPanel Orientation="Horizontal"
+                                                                    HorizontalAlignment="Center">
+                                                            <local:FZMaterial ImageSource="{StaticResource A_ImageSource_CreditIcon}"
+                                                                              Width="40"
+                                                                              Height="40" />
+                                                            <local:FZTextBlock Text="{Binding CarCreditCost, ConverterParameter=money, Converter={StaticResource A_Converter_NumUnit}, FallbackValue=0}"
+                                                                       Style="{StaticResource A_Style_TextBlock_CarSelect_Cost}"
+                                                                       Margin="10, 0, 0, 0" />
+                                                        </StackPanel>
+                                                    </Grid>
+
+                                                    <Grid Grid.Row="1"
+                                                          DockPanel.Dock="Top"
+                                                          x:Name="TokensCostBlock">
+                                                        <local:FZMaterial VerticalAlignment="Top"
+                                                                          Style="{StaticResource A_Style_FZMaterial_Panel_Divider}"
+                                                                          Height="2" />
+                                                        <StackPanel Orientation="Horizontal"
+                                                                    VerticalAlignment="Center"
+                                                                    HorizontalAlignment="Center">
+                                                            <local:FZMaterial ImageSource="{StaticResource A_ImageSource_TokenIcon}"
+                                                                              Width="40"
+                                                                              Height="40" />
+                                                            <local:FZTextBlock Text="{Binding CarTokenCost, ConverterParameter=tokenmoney, Converter={StaticResource A_Converter_NumUnit}, FallbackValue=0}"
+                                                                       Style="{StaticResource A_Style_TextBlock_CarSelect_Cost}"
+                                                                       Margin="10, 0, 0, 0" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Grid>
+                                            </Grid>
+
+                                            <Grid Visibility="{Binding ShowCost, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
+                                                <Grid Visibility="{Binding AreTokensEnabled, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter_Inverse}}">
+                                                    <Grid DockPanel.Dock="Top"
+                                                         x:Name="CreditsOnlyCostBlock">
+                                                        <local:FZMaterial VerticalAlignment="Top"
+                                                                          Style="{StaticResource A_Style_FZMaterial_Panel_Divider}"
+                                                                          Height="2" />
+                                                        <StackPanel Orientation="Horizontal"
+                                                                    HorizontalAlignment="Center">
+                                                            <local:FZMaterial ImageSource="{StaticResource A_ImageSource_CreditIcon}"
+                                                                              Width="40"
+                                                                              Height="40" />
+                                                            <local:FZTextBlock Text="{Binding CarCreditCost, ConverterParameter=money, Converter={StaticResource A_Converter_NumUnit}, FallbackValue=0}"
+                                                                       Style="{StaticResource A_Style_TextBlock_CarSelect_Cost}"
+                                                                       Margin="10, 0, 0, 0" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Grid>
+                                            </Grid>
+                                        </Grid>
+                                        <Grid x:Name="FreePriceCostBlock"
+                                              Visibility="{Binding ShowCost, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource A_FZBooleanToVisibilityConverter}}">
+                                            <local:FZTextBlock Text="{local:Loc InGameMarketplace.IDS_Free}"
+                                                               Style="{StaticResource A_Style_TextBlock_CarSelect_Cost_Credits_Free}" />
+                                        </Grid>
+                                    </Grid>
+
+                                    <Grid>
+                                        <local:FZMaterial x:Name="ManufacturerIcon"
+                                                          ImageSource="{Binding ManufacturerIcon}"
+                                                          Height="257"
+                                                          Margin="30"/>
+                                        <local:FZMaterial x:Name="SpecialItemSideImage"
+                                                          ImageSource="{StaticResource A_BitmapImage_Blank}"
+                                                          Visibility="Hidden"/>
+                                    </Grid>
+                                </DockPanel>
+                            </Grid>
+
+                            <!--Centre panel-->
+                            <Grid x:Name="CentrePanel"
+                                  Style="{StaticResource A_Style_Grid_CarSelect_LargeImageBlock}"
+                                  Grid.Column="2">
+                                <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_LargePanel_Background}" />
+
+                                <local:FZMaterial x:Name="SpecialItemLargeImage"
+                                                  Visibility="Hidden"
+                                                  ImageSource="{StaticResource A_BitmapImage_Blank}" />
+
+                                <local:FZMaterial x:Name="BigCarThumbnail"
+                                                  ImageSource="{Binding BigThumbnail}"
+                                                  Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}"
+                                                  HorizontalAlignment="Center" />
+                                <StackPanel x:Name="CarInformation"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top"
+                                            Margin="32,12,0,0" >
+                                    <local:FZTextBlock Text="{Binding MakeName}"
+                                               Style="{StaticResource A_Style_TextBlock_CarSelect_Manufacurer}" />
+                                    <local:FZTextBlock Text="{Binding DisplayName}"
+                                               Style="{StaticResource A_Style_TextBlock_CarSelect_Car}" />
+                                    <local:FZTextBlock Text="{Binding Year}"
+                                               Style="{StaticResource A_Style_TextBlock_CarSelect_Year}" />
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Bottom"
+                                      HorizontalAlignment="Left"
+                                      Margin="28, 30, 30, 30"
+                                      Orientation="Horizontal">
+                                    <local:FZMaterial Color="{StaticResource A_Color_ScreenTitle_Background}" Visibility="{Binding IsRecommended, Converter={StaticResource A_FZBooleanToVisibilityConverter}}" Margin="2,0,5,0" VerticalAlignment="Bottom" >
+                                        <local:FZMaterial.Preset>
+                                            <local:FZMaterialPresetRoundtangle CornerRadius="5" />
+                                        </local:FZMaterial.Preset>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Margin="11">
+                                            <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Star.png"
+                                                              Width="18"
+                                                              Height="18"
+                                                              Margin="0,-10"
+                                                              Color="{StaticResource A_Color_Bar_Text}"
+                                                              VerticalAlignment="Center" />
+                                            <local:FZTextBlock Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}"
+                                                               FontFamily="Anthem_B"
+                                                               LineAdjust="{StaticResource A_Double_LineAdjust_AnthemB}"
+                                                               FontSize="23
+                                                               "
+                                                               Margin="6,-5,0,-4"
+                                                               Color="{StaticResource A_Color_Bar_Text}" />
+                                        </StackPanel>
+                                    </local:FZMaterial>
+                                    <ContentControl Style="{StaticResource A_Style_ContentControl_Blammo_Free}" 
+                                                    HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-3,0,0,-5" RenderTransformOrigin="0.5,0.5"
+                                                    Visibility="{Binding IsFree, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}"/>
+                                    <ContentControl Style="{StaticResource A_Style_ContentControl_Blammo_New}" 
+                                                    HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-3,0,0,-5" RenderTransformOrigin="0.5,0.5"
+                                                    Visibility="{Binding IsNew, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                                </StackPanel>
+                                    <Grid VerticalAlignment="Top"
+                                          HorizontalAlignment="Right"
+                                          Margin="30">
+                                        <local:FZTextBlock Text="{Binding CarBucket, Converter={StaticResource A_StringToUpper}}" Style="{StaticResource A_Style_TextBlock_CarSelect_CarBucket}"/>
+                                    </Grid>
+                            </Grid>
+
+                            <Grid x:Name="RightPanel"
+                                  Style="{StaticResource A_Style_Grid_CarSelect_DescriptionBlock}"
+                                  Grid.Column="4">
+                                <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_GlassPanel_Background}" />
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="161" />
+                                        <RowDefinition Height="{StaticResource A_GridLength_DividerSize}" />
+                                        <RowDefinition />
+                                    </Grid.RowDefinitions>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="171" />
+                                            <ColumnDefinition Width="{StaticResource A_GridLength_DividerSize}" />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Control x:Name="PIControl" Style="{StaticResource A_Style_Control_PIDisplay}" VerticalAlignment="Center" />
+
+                                        <Control x:Name="DriveTrainControl" Style="{StaticResource A_Style_Control_DriveTrainDisplay}"
+                                                 Grid.Column="2" />
+
+                                        <Grid Grid.Column="1">
+                                            <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Panel_Divider}" />
+                                        </Grid>
+
+                                    </Grid>
+
+                                    <Grid Grid.Row="1">
+                                        <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Panel_Divider}" />
+                                    </Grid>
+                                    <Grid x:Name="PerformanceInfo"  Grid.Row="2">
+                                        <Grid x:Name="PerformanceBars"
+                                          Margin="40,30,40,40">
+                                            <ItemsControl Style="{StaticResource A_Style_ItemsControl_CarStatPerformanceBars}"
+                                                      local:BindingProxy.B="{StaticResource A_Style_FZTextBlock_PerformanceStatsDeltaText_CarStats}"
+                                                      local:BindingProxy.C="{StaticResource A_Style_StackPanel_StatValueContainer_CarStats}"
+                                                      Tag="{StaticResource A_Style_FZTextBlock_PerformanceBarsLabel_CarStats}">
+                                                <Control Style="{StaticResource A_Style_Control_CarStatsItem_Speed}" />
+                                                <Control Style="{StaticResource A_Style_Control_CarStatsItem_Handling}" />
+                                                <Control Style="{StaticResource A_Style_Control_CarStatsItem_Acceleration}" />
+                                                <Control Style="{StaticResource A_Style_Control_CarStatsItem_Launch}" />
+                                                <Control Style="{StaticResource A_Style_Control_CarStatsItem_Braking}" />
+                                            </ItemsControl>
+                                        </Grid>
+
+                                        <Grid x:Name="PerformanceStats"
+                                          Margin="40,14,40,40"
+                                          Visibility="Hidden">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                            </Grid.RowDefinitions>
+                                            <ContentControl Template="{StaticResource A_ControlTemplate_PerformanceStatBar}" Tag="{local:Loc CarFlow.IDS_Stat_Power}" Content="{Binding SimPeakPower, ConverterParameter=power, Converter={StaticResource A_NumUnitConverter_PerformanceStats}}" Grid.Row="0" />
+                                            <ContentControl Template="{StaticResource A_ControlTemplate_PerformanceStatBar}" Tag="{local:Loc CarFlow.IDS_Stat_Torque}" Content="{Binding SimPeakTorque, ConverterParameter=torque, Converter={StaticResource A_NumUnitConverter_PerformanceStats}}" Grid.Row="1" />
+                                            <ContentControl Template="{StaticResource A_ControlTemplate_PerformanceStatBar}" Tag="{local:Loc CarFlow.IDS_Stat_Weight}" Content="{Binding CurbWeight, ConverterParameter=mass, Converter={StaticResource A_NumUnitConverter_PerformanceStats}}" Grid.Row="2" />
+                                            <ContentControl Template="{StaticResource A_ControlTemplate_PerformanceStatBar}" Tag="{local:Loc CarFlow.IDS_Stat_Front}" Content="{Binding WeightDistribution, ConverterParameter=fracpercentage, Converter={StaticResource A_NumUnitConverter_PerformanceStats}}" Grid.Row="3" />
+                                            <ContentControl Template="{StaticResource A_ControlTemplate_PerformanceStatBar}" Tag="{local:Loc CarFlow.IDS_Stat_Displacement}" Content="{Binding Displacement, ConverterParameter=volume, Converter={StaticResource A_NumUnitConverter_PerformanceStats}}" Grid.Row="4" />
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                        </Grid>
+
+<!-- Level 1: the brand's cars in one row, where the game's carousel was -->
+                        <Grid KeyboardNavigation.DirectionalNavigation="Contained"
+                              Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis}}">
+                            <local:CommonListBox x:Name="CarRow"
+                                                 Style="{StaticResource GCM_Style_CarRowList}"
                                                  ItemsSource="{Binding Items, ElementName=List}"
                                                  SelectedIndex="{Binding SelectedIndex, ElementName=List, Mode=TwoWay}"
                                                  VerticalAlignment="Top"
-                                                 Height="720" />
-                            </Grid>
+                                                 Margin="0,4,0,0"
+                                                 Height="172" />
                         </Grid>
 
                         <StackPanel Orientation="Horizontal"

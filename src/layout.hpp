@@ -11,9 +11,6 @@
 
 namespace gcm {
 
-// What a group is, for its tab's look.
-enum GroupKind { kGroupCars, kGroupBuy, kGroupCurrent, kGroupRecommended };
-
 // Hooks the panel's code; enable them with the rest of the mod's hooks. Returns false (and logs) if any is refused.
 bool layout_install(const FH2ModApi* api, FH2Mod* mod, char* base, void (*log)(const char*, ...));
 
@@ -34,13 +31,10 @@ bool layout_active();
 int layout_group_count();
 int layout_group_of(int index);
 std::wstring layout_group_name(int group);
-int layout_group_kind(int group);   // GroupKind
 
 // Tiles are made ahead one per frame: `poke` is called (UI thread) when another pass is wanted, and the mod
 // then calls layout_tick on the UI thread's next frame.
 void layout_set_poke(void (*poke)());
-// The selected car: its column is the first made after a jump.
-void layout_set_focus(int index);
 void layout_tick();
 
 // Called (UI thread) each time the groups are worked out anew.
@@ -48,9 +42,6 @@ void layout_set_on_built(void (*fn)());
 
 // Tiles cut by the edge of the grid are faded: whether this car's is, and a callback when the grid scrolls.
 bool layout_is_cut(void* record);
-// When the cars come in no sort order (a race's car picker lists them as they were bought): `fn` asks the page to sort
-// them, so they can be grouped. Called from build_layout.
-void layout_set_on_unsorted(void (*fn)());
 void layout_set_on_scrolled(void (*fn)());
 
 // Scrolls the grid so the column of item `index` is the first one shown (as far as the end allows). False if the
@@ -60,5 +51,20 @@ bool layout_scroll_to_column_of(int index);
 // Before the D-pad moves the focus to item `index`: if its tile isn't made (off screen), scrolls just far enough
 // to show its column, so the panel makes it and the focus can land on it. False if nothing needed doing.
 bool layout_reveal(int index);
+
+// ---- The brand menu (see layout.cpp) ----
+// 0: the brand menu, 1: a brand's cars in one row (or every car, when the cars aren't sorted by manufacturer).
+int layout_level();
+bool layout_brand_mode();
+// Another grid takes over at this level (the cars already read are kept).
+void layout_switch(void* grid, int level);
+// The brand (run id) that level 1 shows.
+void layout_set_brand(long long gid);
+bool layout_run_at(int index, long long* gid, bool* special);
+int layout_run_first(int index);
+int layout_current_run_first();
+// For the tile's texts.
+bool layout_rep_info(void* rec, int* count, bool* recommended);
+bool layout_hides(void* rec);
 
 } // namespace gcm

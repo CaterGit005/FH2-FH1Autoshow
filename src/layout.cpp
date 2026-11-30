@@ -1,7 +1,6 @@
 #include "layout.hpp"
 
 #include "gamecore.hpp"
-#include "texts.hpp"
 
 #include <windows.h>
 
@@ -36,8 +35,7 @@ ExtentFn o_extent = nullptr;
 RangeFn o_range   = nullptr;
 RangeFn o_keep    = nullptr;
 void (*g_log)(const char*, ...) = nullptr;
-void (*g_on_built)() = nullptr;
-void (*g_on_unsorted)() = nullptr;   // 4 or more cars in no order the groups know: the mod asks the page to sort them   // the groups were (re)worked out: the mod refreshes what shows them
+void (*g_on_built)() = nullptr;   // the groups were (re)worked out: the mod refreshes what shows them
 
 void* g_grid = nullptr;
 bool g_dirty = true;
@@ -84,7 +82,6 @@ bool is_our_panel(void* panel) {
 struct Car {
     bool recommended = false;
     bool special     = false;   // the page's "buy a car" / "rental cars" button, not a car
-    bool current     = false;   // the car the player is in
     long long make = 0, cls = 0, year = 0, decade = 0, bucket = 0, price = 0, value = 0, band = 0;
     std::wstring make_name, bucket_name;   // for the group tabs
 };
@@ -93,10 +90,30 @@ struct Car {
 struct Group {
     int first;
     std::wstring name;
-    int kind;   // GroupKind
 };
 std::vector<Group> g_groups;
 int g_sort = -1;   // the sort the cars were last found in (keys in build_layout): kept while a filter changes
+
+// ---- The brand menu --------------------------------------------------------------------------------------
+// Level 0 is the brand menu: one tile per brand (the first car of each run of one make; the page's buttons and the
+// recommended cars are runs of their own), the other cars of the run share its slot and are drawn empty. Level 1
+// is the car row of one brand: only that run's cars have slots (item i of the run is slot i - first), the cars
+// before it are at slot -1 and the ones after it far away, so the panel never makes their tiles. When the sort
+// isn't by manufacturer there are no brands: level 1 and the layout the game has, all the cars in the one row.
+struct Run {
+    int first, last;
+    long long gid;   // make id; < 0 for the page's buttons (-1000 - i) and the recommended cars (-2)
+    bool recommended;
+};
+constexpr int kFarSlot = 1 << 28;
+int g_level               = 0;      // 0: the brand menu, 1: the car row
+bool g_brand_mode         = false;  // the cars are in runs of one brand now
+bool g_was_brand_mode     = false;
+long long g_brand_gid     = 0;      // the run shown at level 1
+std::vector<Run> g_runs;
+std::unordered_map<void*, std::pair<int, bool>> g_rep_info;   // the first car's record of a run -> {cars in it, recommended run}
+int g_lim_lo = 0, g_lim_hi = -1;    // the item indexes whose tiles may be made
+float g_clear = 1235.0f;            // the width of the grid in which the D-pad keeps the selected tile
 std::wstring upper(std::wstring w) {
     if (!w.empty()) CharUpperBuffW(w.data(), static_cast<DWORD>(w.size()));
     return w;
@@ -123,7 +140,7 @@ int g_built_rows = 0;
 // 1: read (cars filled), 0: the same records in the same order as last time (nothing to do), -1: failed.
 // Price bands for the Value sort's tabs.
 constexpr long long kBandTop[]           = {10000, 25000, 50000, 100000, 250000, 500000, 1000000};
-const wchar_t* const kBandName[]         = {L"", L"10K - 25K", L"25K - 50K", L"50K - 100K", L"100K - 250K",
+const wchar_t* const kBandName[]         = {L"UNDER 10K", L"10K - 25K", L"25K - 50K", L"50K - 100K", L"100K - 250K",
                                             L"250K - 500K", L"500K - 1M", L"1M +"};
 long long price_band(long long price) {
     long long b = 0;
@@ -158,11 +175,6 @@ int read_cars(void* grid, std::vector<Car>& cars) {
         Car& c  = cars[static_cast<size_t>(i)];
         void* r = get_property(rec, "IsRecommended");
         c.recommended = r && *reinterpret_cast<unsigned char*>(static_cast<char*>(r) + 0x28);
-        {
-            void* b   = get_property(rec, "IsCurrent");
-            c.current = b && *reinterpret_cast<unsigned char*>(static_cast<char*>(b) + 0x28);
-            release(b);
-        }
         for (const char* f : {"IsBuyCarButton", "IsRentalCarsButton"}) {
             void* b = get_property(rec, f);
             c.special |= b && *reinterpret_cast<unsigned char*>(static_cast<char*>(b) + 0x28);
@@ -214,10 +226,18 @@ void build_layout() {
     g_item_at_slot.clear();
     g_tight.clear();
     g_groups.clear();
+    g_runs.clear();
+    g_rep_info.clear();
     g_total_slots = 0;
+    g_brand_mode  = false;
+    g_lim_lo      = 0;
+    g_lim_hi      = -1;
     if (got < 0) {
         g_recs.clear();
-        if (g_log) g_log("couldn't read the cars; the grid is laid out without groups");
+        g_was_brand_mode = false;
+        g_level          = 1;
+        g_clear          = 1396.0f;
+        if (g_log) g_log("couldn't read the cars; the grid is laid out without brands");
         return;
     }
     const int n = static_cast<int>(cars.size());
@@ -228,11 +248,9 @@ void build_layout() {
     // recommended cars (another), then the rest.
     int specials = 0;
     while (specials < n && cars[static_cast<size_t>(specials)].special) ++specials;
-    int cur = specials;   // the current car (the sort puts it first, see gridcarmenu.cpp): a group of its own
-    while (cur < n && cars[static_cast<size_t>(cur)].current) ++cur;
-    int head = cur;
+    int head = specials;
     while (head < n && cars[static_cast<size_t>(head)].recommended) ++head;
-    if (head == n) head = cur;
+    if (head == n) head = specials;
     long long Car::* keys[] = {&Car::make, &Car::cls, &Car::decade, &Car::bucket, &Car::band};   // groups, by sort
     const char* names[]     = {"manufacturer", "class", "decade", "championship", "value"};
     int best = -1, best_runs = 0;
@@ -284,56 +302,64 @@ void build_layout() {
             if (best >= 0 && best_runs * 3 > rest * 2) best = -1;
         }
         if (best >= 0) g_sort = best;
-        // Too few cars to tell the sort by (a championship's race picker can have two or three): they're grouped by
-        // the sort found last, or by manufacturer, so the page's button still gets its own group and the tabs show.
-        if (best < 0 && rest >= 1 && rest < 4) best = g_sort >= 0 ? g_sort : 0;
     }
     if (best >= 0) best_runs = runs_of(best);
-    if (best < 0 && rest >= 4 && g_on_unsorted) g_on_unsorted();   // the page sorts them; the groups come next time
-    // Still no key: the buy button and the current car keep their groups, and the rest is one.
-    const bool one_rest = best < 0 && rest >= 1 && head > 0;
-    if ((best < 0 && !one_rest) || rest < 1) {
-        if (g_log) g_log("%d cars, no grouping in this order", n);
-        return;   // continuous, as the game lays it out
+    g_lim_hi = n - 1;
+
+    // Brands: only when the page has the cars sorted by manufacturer, so each make is a run of its own.
+    bool brands = false;
+    if (best == 0 && rest >= 1) {
+        for (int i = 0; i < n; ++i) {
+            const Car& c        = cars[static_cast<size_t>(i)];
+            const long long gid = i < specials ? -1000 - i : (i < head ? -2 : c.make);
+            if (i > 0 && gid == g_runs.back().gid) g_runs.back().last = i;
+            else g_runs.push_back({i, i, gid, gid == -2});
+        }
+        brands = g_runs.size() >= 2;
     }
-    if (one_rest) best_runs = 1;
+    if (!brands) {
+        g_runs.clear();
+        g_was_brand_mode = false;
+        g_level          = 1;   // all the cars in one row, as the game lays them out
+        g_clear          = 1396.0f;
+        if (g_log) g_log("%d cars, no brands in this order: one row", n);
+        return;
+    }
+    if (!g_was_brand_mode) g_level = 0;   // the brands have just come (a new page, or the sort is by manufacturer again)
+    g_was_brand_mode = true;
+    g_brand_mode     = true;
+    int shown = -1;
+    if (g_level == 1) {
+        for (size_t r = 0; r < g_runs.size(); ++r)
+            if (g_runs[r].gid == g_brand_gid) shown = static_cast<int>(r);
+        if (shown < 0) g_level = 0;   // none of that brand's cars is left (a filter): back to the menu
+    }
+    for (const Run& run : g_runs)
+        g_rep_info[g_recs[static_cast<size_t>(run.first)]] = {run.last - run.first + 1, run.recommended};
 
     g_slot.resize(static_cast<size_t>(n));
-    std::vector<char> group_start;   // per column: a group starts in it
-    int s = 0;
-    for (int i = 0; i < n; ++i) {
-        const bool starts = i == 0 || (i == specials && specials > 0) || (i == cur && cur > specials) ||
-                            (i == head && head > cur) ||
-                            (i > head && !one_rest && cars[static_cast<size_t>(i)].*keys[best] != cars[static_cast<size_t>(i - 1)].*keys[best]);
-        if (starts && s % g_rows) s += g_rows - s % g_rows;
-        if (starts) {
-            const Car& c = cars[static_cast<size_t>(i)];
-            static const wchar_t* const kClass[] = {L"D", L"C", L"B", L"A", L"S1", L"S2", L"X"};
-            std::wstring name;
-            int kind = kGroupCars;
-            if (i < specials) name = text(kTextBuyCar), kind = kGroupBuy;
-            else if (i < cur) name = text(kTextCurrentCar), kind = kGroupCurrent;
-            else if (i < head) name = text(kTextRecommended), kind = kGroupRecommended;
-            else if (one_rest) name = text(kTextOtherCars);
-            else if (best == 0) name = c.make_name;
-            else if (best == 1) name = c.cls >= 0 && c.cls < 7 ? kClass[c.cls] : L"?";
-            else if (best == 2) name = decade_text(c.decade * 10);
-            else if (best == 4) name = c.band == 0 ? text(kTextUnder10K) : kBandName[c.band];
-            else name = c.bucket_name;
-            g_groups.push_back({i, name, kind});
+    if (g_level == 0) {
+        for (size_t r = 0; r < g_runs.size(); ++r) {
+            for (int i = g_runs[r].first; i <= g_runs[r].last; ++i) g_slot[static_cast<size_t>(i)] = static_cast<int>(r);
+            g_item_at_slot.push_back(g_runs[r].first);
         }
-        if (s % g_rows == 0) group_start.push_back(starts ? 1 : 0);
-        g_slot[static_cast<size_t>(i)] = s++;
+        g_total_slots = static_cast<int>(g_runs.size());
+        g_clear       = 1235.0f;
+    } else {
+        const Run& R = g_runs[static_cast<size_t>(shown)];
+        for (int i = 0; i < n; ++i)
+            g_slot[static_cast<size_t>(i)] = i < R.first ? -1 : (i > R.last ? kFarSlot : i - R.first);
+        for (int i = R.first; i <= R.last; ++i) g_item_at_slot.push_back(i);
+        g_total_slots = R.last - R.first + 1;
+        g_lim_lo      = R.first;
+        g_lim_hi      = R.last;
+        g_clear       = 1396.0f;
     }
-    g_total_slots = s;
-    g_tight.assign(group_start.size(), 0);
-    for (size_t c = 1; c < group_start.size(); ++c) g_tight[c] = g_tight[c - 1] + (group_start[c] ? 0 : 1);
-    g_item_at_slot.assign(static_cast<size_t>(s), -1);
-    for (int i = 0; i < n; ++i) g_item_at_slot[static_cast<size_t>(g_slot[static_cast<size_t>(i)])] = i;
+    g_tight.assign(static_cast<size_t>((g_total_slots + g_rows - 1) / g_rows), 0);
     g_active = true;
     if (g_on_built) g_on_built();
-    if (g_log) g_log("%d cars in %d groups by %s (%d buy, current or recommended first), %d columns", n, best_runs,
-                     one_rest ? "none" : names[best], head, (s + g_rows - 1) / g_rows);
+    if (g_log) g_log("%d cars in %d brands, level %d, %d columns", n, static_cast<int>(g_runs.size()), g_level,
+                     (g_total_slots + g_rows - 1) / g_rows);
 }
 
 // Rows: as GetChildRect works them out, the arranged height over the child height (the panel's viewport height
@@ -444,45 +470,28 @@ bool g_more = false;
 void* g_panel = nullptr;
 void (*g_poke)() = nullptr;   // asks for a layout_tick on the UI thread's next frame
 
-int g_focus = -1;   // the selected car (gridcarmenu.cpp tells): its column is made first
-
-// The items in the column of item `index` (items are in slot order, so they're next to each other).
-void column_items(int index, int* first, int* last) {
-    const int col = g_slot[static_cast<size_t>(index)] / g_rows;
-    int a = index, b = index;
-    while (a > 0 && g_slot[static_cast<size_t>(a - 1)] / g_rows == col) --a;
-    while (b + 1 < static_cast<int>(g_slot.size()) && g_slot[static_cast<size_t>(b + 1)] / g_rows == col) ++b;
-    *first = a, *last = b;
-}
-
 bool realized_range(void* panel, int* first, int* last) {
     int vlo, vhi;
     if (!on_screen_items(panel, &vlo, &vhi)) return false;
     const int n     = static_cast<int>(g_slot.size());
     const int ahead = kAheadColumns * g_rows;
-    const int tlo = std::max(0, vlo - ahead), thi = std::min(n - 1, vhi + ahead);
-    // The selected car's column (or the first on screen) at once: it takes the focus. Then one tile a frame: first
-    // the rest of the screen, then ahead. After a jump (LB/RB held down) the screen fills over a few frames instead of
-    // every tile being made in one.
-    const int anchor = (g_focus >= vlo && g_focus <= vhi) ? g_focus : vlo;
-    int clo, chi;
-    column_items(anchor, &clo, &chi);
+    const int tlo = std::max(std::max(0, g_lim_lo), vlo - ahead), thi = std::min(std::min(n - 1, g_lim_hi), vhi + ahead);
     int lo, hi;
     if (g_lo < 0 || g_hi < vlo - 1 || g_lo > vhi + 1) {
-        lo = clo, hi = chi;   // a jump past what's made
+        lo = vlo, hi = vhi;   // a jump past what's made: only what's on screen now
     } else {
-        lo = std::min(std::max(tlo, g_lo), clo);
-        hi = std::max(std::min(thi, g_hi), chi);
+        lo = std::max(tlo, std::min(g_lo, vlo));
+        hi = std::min(thi, std::max(g_hi, vhi));
     }
-    if (hi < vhi) ++hi;
-    else if (lo > vlo) --lo;
-    else if (hi < thi && (lo <= tlo || hi - vhi <= vlo - lo)) ++hi;   // ahead, on the side that has fewer
+    // One more tile ahead, on the side that has fewer.
+    if (hi < thi && (lo <= tlo || hi - vhi <= vlo - lo)) ++hi;
     else if (lo > tlo) --lo;
     g_more = lo > tlo || hi < thi;
     g_lo = lo, g_hi = hi;
     *first = lo, *last = hi;
     return true;
 }
+
 
 void range_detour(void* panel, int* first, int* last) {
     o_range(panel, first, last);
@@ -519,25 +528,21 @@ bool layout_install(const FH2ModApi* api, FH2Mod* mod, char* base, void (*log)(c
 }
 
 void layout_tick() {
-    // game+0x154DF60 UIElement::InvalidateMeasure (flag 4 at +0x128, the measure queue): the panel's next measure, where
-    // its tiles are made, makes the next one. (InvalidateArrange, game+0x15356A0, only lays out the ones it has.)
+    // game+0x15356A0 UIElement::InvalidateArrange: the panel's next arrange makes the next tile ahead.
     if (!g_more || !g_panel) return;
     g_more = false;
     __try {
-        reinterpret_cast<void (*)(void*)>(g_base + 0x154DF60)(g_panel);
+        reinterpret_cast<void (*)(void*)>(g_base + 0x15356A0)(g_panel);
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
 void layout_set_poke(void (*poke)()) { g_poke = poke; }
-void layout_set_focus(int index) { g_focus = index; }
 void layout_set_on_built(void (*fn)()) { g_on_built = fn; }
-void layout_set_on_unsorted(void (*fn)()) { g_on_unsorted = fn; }
 
 
 // The panel's IScrollInfo (at +0x1F0), slot 23: SetHorizontalOffset(iface, float), which clamps it to the extent.
 // The width of the four whole columns the grid shows (of its 1396 px): the D-pad keeps the selected car in them, so
 // the half column at the right edge is always the next one.
-constexpr float kClearWidth = 1235.0f;
 
 bool layout_reveal(int index) {
     if (!g_active || !g_panel || index < 0 || index >= static_cast<int>(g_slot.size()) || g_tight.empty()) return false;
@@ -545,16 +550,17 @@ bool layout_reveal(int index) {
         const float cw  = reinterpret_cast<FloatFn>(g_base + 0x1432C70)(g_panel);   // ChildWidth
         const float off = *reinterpret_cast<float*>(static_cast<char*>(g_panel) + 0x274);
         if (cw <= 0) return false;
+        if (g_slot[static_cast<size_t>(index)] < 0 || g_slot[static_cast<size_t>(index)] >= g_total_slots) return false;
         const int col = g_slot[static_cast<size_t>(index)] / g_rows;
         const float x = col_x(col, cw);
         float to      = off;
         if (x < off - 0.5f) {
             to = x;   // left: its column becomes the first one
-        } else if (x + cw > off + kClearWidth + 0.5f) {
+        } else if (x + cw > off + g_clear + 0.5f) {
             // right: the first column whose start leaves this one inside the clear area
             const int cols = static_cast<int>(g_tight.size());
             int c          = 0;
-            while (c < cols && col_x(c, cw) < x + cw - kClearWidth - 0.5f) ++c;
+            while (c < cols && col_x(c, cw) < x + cw - g_clear - 0.5f) ++c;
             to = col_x(c, cw);
         } else {
             return false;
@@ -573,6 +579,7 @@ bool layout_scroll_to_column_of(int index) {
     __try {
         const float cw = reinterpret_cast<FloatFn>(g_base + 0x1432C70)(g_panel);   // ChildWidth
         if (cw <= 0) return false;
+        if (g_slot[static_cast<size_t>(index)] < 0 || g_slot[static_cast<size_t>(index)] >= g_total_slots) return false;
         const int col = g_slot[static_cast<size_t>(index)] / g_rows;
         char* iface   = static_cast<char*>(g_panel) + 0x1F0;
         using SetFn   = void (*)(void*, float);
@@ -585,7 +592,6 @@ bool layout_scroll_to_column_of(int index) {
 
 void layout_set_grid(void* grid) {
     g_lo = g_hi = -1;
-    g_focus = -1;
     g_more = false;
     g_panel = nullptr;
     g_cache.clear();
@@ -596,7 +602,74 @@ void layout_set_grid(void* grid) {
     g_dirty  = true;
     g_count  = -1;
     g_active = false;
+    g_level = 0;
+    g_was_brand_mode = false;
+    g_brand_mode = false;
+    g_brand_gid = 0;
+    g_runs.clear();
+    g_rep_info.clear();
+    g_lim_lo = 0;
+    g_lim_hi = -1;
 }
+
+// Another grid takes over (the brand menu or the car row, they show the same cars): what was made for the
+// old one is dropped, the cars already read are kept.
+void layout_switch(void* grid, int level) {
+    g_lo = g_hi = -1;
+    g_more = false;
+    g_panel = nullptr;
+    g_last_off = -1.0f;
+    g_grid = grid;
+    g_level = level;
+    g_arranged_height = 0;
+    g_recs.clear();
+    g_dirty = true;
+    g_count = -1;
+    g_active = false;
+}
+
+int layout_level() { return g_level; }
+bool layout_brand_mode() { return g_brand_mode; }
+void layout_set_brand(long long gid) { g_brand_gid = gid; }
+
+// The run (brand) the item is in: its id, and whether it is one of the page's buttons. False if there are no brands.
+bool layout_run_at(int index, long long* gid, bool* special) {
+    if (!g_brand_mode) return false;
+    for (const Run& r : g_runs)
+        if (index >= r.first && index <= r.last) {
+            *gid = r.gid;
+            *special = r.gid <= -1000;
+            return true;
+        }
+    return false;
+}
+
+// The first car of the run an item is in (the one the brand menu has a tile for); the item itself without brands.
+int layout_run_first(int index) {
+    if (!g_brand_mode) return index;
+    for (const Run& r : g_runs)
+        if (index >= r.first && index <= r.last) return r.first;
+    return index;
+}
+
+// The first car of the brand shown at level 1, or -1.
+int layout_current_run_first() {
+    if (!g_brand_mode) return -1;
+    for (const Run& r : g_runs)
+        if (r.gid == g_brand_gid) return r.first;
+    return -1;
+}
+
+// For the tile's texts: a record that has a tile in the brand menu, how many cars its brand has, and if it's the recommended run.
+bool layout_rep_info(void* rec, int* count, bool* recommended) {
+    const auto it = g_rep_info.find(rec);
+    if (it == g_rep_info.end()) return false;
+    *count       = it->second.first;
+    *recommended = it->second.second;
+    return true;
+}
+
+bool layout_hides(void* rec) { return g_brand_mode && g_rep_info.find(rec) == g_rep_info.end(); }
 
 void layout_invalidate() { g_dirty = true; }
 
@@ -619,14 +692,10 @@ std::wstring layout_group_name(int group) {
     return g_groups[static_cast<size_t>(group)].name;
 }
 
-int layout_group_kind(int group) {
-    if (!g_active || group < 0 || group >= static_cast<int>(g_groups.size())) return kGroupCars;
-    return g_groups[static_cast<size_t>(group)].kind;
-}
-
 int layout_neighbour(int index, int dcol, int drow) {
     if (!g_active || index < 0 || index >= static_cast<int>(g_slot.size())) return -1;
     const int s   = g_slot[static_cast<size_t>(index)];
+    if (s < 0 || s >= g_total_slots) return -1;
     const int row = s % g_rows, col = s / g_rows;
     const int cols = (g_total_slots + g_rows - 1) / g_rows;
     if (drow) {
