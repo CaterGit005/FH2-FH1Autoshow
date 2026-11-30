@@ -7,10 +7,10 @@ marcas y se ve la pantalla original con todos los coches en la fila.
 
 ## Controles
 - D-pad: moverse por las marcas / por los coches de la marca.
-- **A** entra en la marca seleccionada; **B** vuelve al menú de marcas. Sus códigos internos son una suposición
-  (A = 15, B = 16); **RB** entra y **LB** vuelve siempre, por si acaso.
-- Si A o B no hacen lo esperado, mira `platform.log`: cada botón pulsado se anota como
-  "command 0x.. (n) pressed on <elemento>". Pon los números buenos (en decimal) en `fh2-mods/GridCarMenu.ini`:
+- Mientras `CmdSelect` y `CmdBack` no estén en `fh2-mods/GridCarMenu.ini`: **RB** entra en la marca y **LB** vuelve.
+- Con los dos puestos, A entra, B vuelve, y LB / RB no hacen nada (se anula también el "fabricante anterior / siguiente" del juego).
+- Para saber los números: pulsa A sobre una marca y B en la fila de coches, y busca en `platform.log` las líneas
+  "command 0x.. (n) pressed on ...". El número entre paréntesis (decimal) es el que va en el ini:
 
       [GridCarMenu]
       CmdSelect=<número de A>

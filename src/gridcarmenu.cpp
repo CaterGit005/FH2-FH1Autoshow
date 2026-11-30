@@ -105,8 +105,8 @@ void* g_brand_grid = nullptr;   // our CommonListBox "BrandGrid": the brand menu
 void* g_row_grid   = nullptr;   // our CommonListBox "CarRow": the cars of one brand, in a row
 void* volatile g_page_obj = nullptr; // the car page
 int g_applied_level = 0;        // the level the page shows now (the page text GridCarMenu_Level1)
-int g_cmd_select = 15;          // GridCarMenu.ini: the command id of A (enter a brand); 0 turns it off. 15 (0xF) is a guess: A, B, X, Y, LB (0x13)...
-int g_cmd_back   = 16;          // ... of B (back to the brands); 16 (0x10), a guess too
+int g_cmd_select = 0;           // GridCarMenu.ini: the command id of A (enter a brand); 0 = not known yet (platform.log lists the ids pressed)
+int g_cmd_back   = 0;           // ... of B (back to the brands): not known yet (platform.log shows it); LB goes back meanwhile
 int g_log_cmds   = 1;           // GridCarMenu.ini LogCommands: write the command ids pressed to platform.log
 volatile LONG g_force_idx    = -1;   // after a change of level: the car to focus in the new grid
 volatile LONG g_focus_frames = 0;    // frames left to keep asking for that
@@ -514,8 +514,11 @@ bool brand_command(void* element, int id, bool pressed) {
     const int level = g_applied_level;
     bool handled    = false;
     if (element == g_page_obj && (id == 0x13 || id == 0x14)) {
-        if (id == 0x14 && level == 0) enter_brand();
-        if (id == 0x13 && level == 1) back_to_brands();
+        // LB / RB: the game's previous / next manufacturer is off whenever there are brands. They enter / leave a brand
+        // only until A and B are set up (GridCarMenu.ini); with both set they do nothing.
+        const bool ab_set = g_cmd_select != 0 && g_cmd_back != 0;
+        if (!ab_set && id == 0x14 && level == 0) enter_brand();
+        if (!ab_set && id == 0x13 && level == 1) back_to_brands();
         handled = true;
     } else if (g_cmd_select != 0 && id == g_cmd_select && level == 0 && !selected_is_special()) {
         enter_brand();
@@ -572,8 +575,8 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
             api->add_page_text(g_mod, "GridCarMenu_Rec", &text_rec, nullptr);
             api->add_page_text(g_mod, "GridCarMenu_Level1", &text_level1, nullptr);
         }
-        g_cmd_select = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdSelect", 15, g_ini.c_str()));
-        g_cmd_back   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdBack", 16, g_ini.c_str()));
+        g_cmd_select = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdSelect", 0, g_ini.c_str()));
+        g_cmd_back   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdBack", 0, g_ini.c_str()));
         g_log_cmds   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"LogCommands", 1, g_ini.c_str()));
         if (api->api_version >= 7)
             if (HANDLE t = CreateThread(nullptr, 0, hook_thread, nullptr, 0, nullptr)) CloseHandle(t);
