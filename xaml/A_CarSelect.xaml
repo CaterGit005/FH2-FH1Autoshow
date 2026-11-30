@@ -40,9 +40,27 @@
                     </Setter.Value>
                 </Setter>
             </Style>
-            <Style x:Key="GCM_Style_StatValueContainer" TargetType="FrameworkElement">
-                <Setter Property="Width" Value="100" />
-            </Style>
+            <!-- A stat row (label, bar, number) for the game's A_Style_Control_CarStatsItem_* styles. Theirs sizes the bar to
+                 the StackPanel around it, which grows with the bar: once wide, the bar stays wide and runs under the number.
+                 Here that StackPanel is in a Grid column that can't take the number's 100 px. -->
+            <ControlTemplate x:Key="GCM_Template_CarStatsItem" TargetType="Control">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="100" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Vertical" ClipToBounds="True">
+                        <local:FZTextBlock Style="{Binding Tag, RelativeSource={RelativeSource FindAncestor, AncestorType=ItemsControl}}"
+                                           Text="{Binding (local:BindingProxy.B), RelativeSource={RelativeSource TemplatedParent}}" />
+                        <local:DeltaProgressBar Style="{Binding (local:BindingProxy.C), RelativeSource={RelativeSource TemplatedParent}}" />
+                    </StackPanel>
+                    <local:FZTextBlock Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                                       Text="{Binding (local:BindingProxy.A), RelativeSource={RelativeSource TemplatedParent}}"
+                                       TextAlignment="Right"
+                                       Tag="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Style="{Binding (local:BindingProxy.B), RelativeSource={RelativeSource FindAncestor, AncestorType=ItemsControl}}" />
+                </Grid>
+            </ControlTemplate>
 
             <Style x:Key="GCM_Style_ListBoxItem_CarTile" TargetType="{x:Type ListBoxItem}">
                 <Setter Property="Width" Value="343"/>
@@ -1096,13 +1114,12 @@
                                                           Margin="24,16,24,16">
                                                         <ItemsControl Style="{StaticResource A_Style_ItemsControl_CarStatPerformanceBars}"
                                                                   local:BindingProxy.B="{StaticResource A_Style_FZTextBlock_PerformanceStatsDeltaText_CarStats}"
-                                                                  local:BindingProxy.C="{StaticResource GCM_Style_StatValueContainer}"
                                                                   Tag="{StaticResource A_Style_FZTextBlock_PerformanceBarsLabel_CarStats}">
-                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Speed}" />
-                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Handling}" />
-                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Acceleration}" />
-                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Launch}" />
-                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Braking}" />
+                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Speed}" Template="{StaticResource GCM_Template_CarStatsItem}" />
+                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Handling}" Template="{StaticResource GCM_Template_CarStatsItem}" />
+                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Acceleration}" Template="{StaticResource GCM_Template_CarStatsItem}" />
+                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Launch}" Template="{StaticResource GCM_Template_CarStatsItem}" />
+                                                            <Control Style="{StaticResource A_Style_Control_CarStatsItem_Braking}" Template="{StaticResource GCM_Template_CarStatsItem}" />
                                                         </ItemsControl>
                                                     </Grid>
 
