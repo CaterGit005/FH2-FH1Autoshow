@@ -75,18 +75,11 @@
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="*" />
-                                            <RowDefinition Height="38" />
+                                            <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
-                                        <!-- The brand's name (the game's own "Recommended" for the recommended cars) -->
+                                        <!-- Only the recommended cars' run has a label (it has no logo of its own) -->
                                         <Grid Grid.Row="0" Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
-                                            <local:FZTextBlock Text="{Binding MakeName, Converter={StaticResource A_StringToUpper}}"
-                                                               Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis_Inverse}}"
-                                                               Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                                               Color="{StaticResource A_Color_Tile_Text}"
-                                                               TextTrimming="CharacterEllipsis"
-                                                               Width="265" TextAlignment="Center" HorizontalAlignment="Center"
-                                                               Margin="12,8,12,0" />
                                             <local:FZTextBlock Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}"
                                                                Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis}}"
                                                                Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
@@ -100,7 +93,7 @@
                                         <Grid Grid.Row="1" Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
                                             <local:FZMaterial ImageSource="{Binding ManufacturerIcon}"
                                                               Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis_Inverse}}"
-                                                              Margin="36,4,36,8" />
+                                                              Margin="26,12,26,18" />
                                             <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Star.png"
                                                               Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis}}"
                                                               Color="{StaticResource GCM_Color_Bar}"
@@ -117,14 +110,6 @@
                                                   Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
                                         </Grid>
 
-                                        <Grid Grid.Row="2" Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
-                                            <local:FZMaterial Color="{StaticResource GCM_Color_Bar}" />
-                                            <local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_Count}"
-                                                               Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                                               FontSize="21"
-                                                               Color="{StaticResource A_Color_Header_Text}"
-                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Grid>
                                         <local:FZTextBlock Grid.Row="2" Text="{local:Loc CarFlow.IDS_PurchaseCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
                                            Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
                                            Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
@@ -202,9 +187,9 @@
                                     <Grid>
                                         <Grid Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
                                             <local:FZMaterial ImageSource="{Binding SmallThumbnail}"
-                                                              Margin="10,10,10,24"
-                                                              Stretch="Uniform" StretchDirection="Both"
-                                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                              Height="146" Margin="0,8,0,0"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Top"
+                                                              Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
                                         </Grid>
 
                                         <Grid>
@@ -267,7 +252,7 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type local:CommonListBox}">
-                            <Border Background="{x:Null}" Width="1396" Height="240" VerticalAlignment="Top">
+                            <Border Background="{x:Null}" Height="240" VerticalAlignment="Top">
                                 <ScrollViewer Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
                                     <local:VirtualizingTilePanel Margin="0,4,12,4" Height="232" ChildWidth="305" ChildHeight="232" IsItemsHost="True" />
                                 </ScrollViewer>
@@ -567,7 +552,7 @@
                                                  Margin="0,0,0,-100"
                                                  Width="100" Height="100" HorizontalAlignment="Left" Opacity="0" Focusable="False" IsTabStop="False" />
                             <!-- Level 0: the brands -->
-                            <Grid Margin="0,190,0,0" Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis_Inverse}}">
+                            <Grid Margin="0,480,0,0" Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis_Inverse}}">
                                 <local:CommonListBox x:Name="BrandGrid"
                                                      Style="{StaticResource GCM_Style_BrandGridList}"
                                                      ItemsSource="{Binding Items, ElementName=List}"
