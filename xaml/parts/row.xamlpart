@@ -7,5 +7,5 @@
                                                  SelectedIndex="{Binding SelectedIndex, ElementName=List, Mode=TwoWay}"
                                                  VerticalAlignment="Top"
                                                  Margin="0,4,0,0"
-                                                 Height="172" />
+                                                 Height="190" />
                         </Grid>

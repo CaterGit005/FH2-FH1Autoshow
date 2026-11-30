@@ -135,8 +135,8 @@
 
             <!-- ===== The car row: the cars of one brand, white tiles as in the game's carousel ===== -->
             <Style x:Key="GCM_Style_ListBoxItem_RowTile" TargetType="{x:Type ListBoxItem}">
-                <Setter Property="Width" Value="232"/>
-                <Setter Property="Height" Value="172"/>
+                <Setter Property="Width" Value="288"/>
+                <Setter Property="Height" Value="190"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type ListBoxItem}">
@@ -164,8 +164,8 @@
                 </DoubleAnimationUsingKeyFrames>
             </Storyboard>
                             </ControlTemplate.Resources>
-                            <Canvas x:Name="OuterContainer" Width="216" Height="160" Margin="8,6,8,6">
-                                <Grid x:Name="ScaledContainer" Width="216" Height="160" RenderTransformOrigin="0.5,0.5" local:ZPanel.ZOffset="0" ClipToBounds="False">
+                            <Canvas x:Name="OuterContainer" Width="286" Height="182" Margin="1,4,1,4">
+                                <Grid x:Name="ScaledContainer" Width="286" Height="182" RenderTransformOrigin="0.5,0.5" local:ZPanel.ZOffset="0" ClipToBounds="False">
                                     <Grid.RenderTransform>
                             <TransformGroup>
                                 <ScaleTransform/>
@@ -180,9 +180,9 @@
                                     <Grid>
                                         <Grid Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
                                             <local:FZMaterial ImageSource="{Binding SmallThumbnail}"
-                                                              Margin="8,8,8,18" MaxHeight="130"
-                                                              HorizontalAlignment="Center"
-                                                              Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
+                                                              Margin="10,10,10,24"
+                                                              Stretch="Uniform" StretchDirection="Both"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Grid>
 
                                         <Grid>
@@ -216,7 +216,7 @@
                                            Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
                                     </Grid>
 
-                                    <Border x:Name="FocusHighlight" Opacity="0" BorderThickness="0,0,0,7" IsHitTestVisible="False">
+                                    <Border x:Name="FocusHighlight" Opacity="0" BorderThickness="0,0,0,8" IsHitTestVisible="False">
                                         <Border.BorderBrush>
                                             <SolidColorBrush Color="{StaticResource A_Color_TileSelected_Background}" />
                                         </Border.BorderBrush>
@@ -245,9 +245,9 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type local:CommonListBox}">
-                            <Border Background="{x:Null}" Width="1396" Height="720" VerticalAlignment="Top">
+                            <Border Background="{x:Null}" Width="1396" Height="240" VerticalAlignment="Top">
                                 <ScrollViewer Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-                                    <local:VirtualizingTilePanel Margin="0,12,12,12" Height="696" ChildWidth="305" ChildHeight="232" IsItemsHost="True" />
+                                    <local:VirtualizingTilePanel Margin="0,4,12,4" Height="232" ChildWidth="305" ChildHeight="232" IsItemsHost="True" />
                                 </ScrollViewer>
                             </Border>
                         </ControlTemplate>
@@ -262,9 +262,9 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type local:CommonListBox}">
-                            <Border Background="{x:Null}" Width="1396" Height="172" VerticalAlignment="Top">
+                            <Border Background="{x:Null}" Height="190" VerticalAlignment="Top">
                                 <ScrollViewer Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-                                    <local:VirtualizingTilePanel Margin="0" Height="172" ChildWidth="232" ChildHeight="172" IsItemsHost="True" />
+                                    <local:VirtualizingTilePanel Margin="0" Height="190" ChildWidth="288" ChildHeight="190" IsItemsHost="True" />
                                 </ScrollViewer>
                             </Border>
                         </ControlTemplate>

@@ -105,16 +105,16 @@ void* g_brand_grid = nullptr;   // our CommonListBox "BrandGrid": the brand menu
 void* g_row_grid   = nullptr;   // our CommonListBox "CarRow": the cars of one brand, in a row
 void* volatile g_page_obj = nullptr; // the car page
 int g_applied_level = 0;        // the level the page shows now (the page text GridCarMenu_Level1)
-int g_cmd_select = 0;           // GridCarMenu.ini: the command id of A (enter a brand); 0 until it's known
-int g_cmd_back   = 0;           // ... of B (back to the brands)
+int g_cmd_select = 15;          // GridCarMenu.ini: the command id of A (enter a brand); 0 turns it off. 15 (0xF) is a guess: A, B, X, Y, LB (0x13)...
+int g_cmd_back   = 16;          // ... of B (back to the brands); 16 (0x10), a guess too
 int g_log_cmds   = 1;           // GridCarMenu.ini LogCommands: write the command ids pressed to platform.log
 volatile LONG g_force_idx    = -1;   // after a change of level: the car to focus in the new grid
 volatile LONG g_focus_frames = 0;    // frames left to keep asking for that
 
 void request_sync();
 void apply_level(int level, int force_index);
-bool brand_command(int id, bool pressed);
-void log_command(int id);
+bool brand_command(void* element, int id, bool pressed);
+void log_command(int id, void* element);
 // Set when the player presses a button that makes the page jump to another group (LB/RB, View for Jump to
 // manufacturer, X for a new sort...), cleared by the D-pad and by the next selection change: only a selection
 // change it's set for puts the selected car's group in the first column. The D-pad just scrolls the car into view.
@@ -311,9 +311,10 @@ bool navigate_safe(int id) {
 }
 
 bool dispatch_detour(void* element, int id, bool pressed) {
-    if (element && element == g_page_obj) {
-        if (pressed) log_command(id);
-        if (brand_command(id, pressed)) return true;
+    if (element) {
+        if (pressed) log_command(id, element);
+        // A and B go to the tile that has the focus, not to the page: the brand menu takes their ids from any element.
+        if ((element == g_page_obj || id == g_cmd_select || id == g_cmd_back) && brand_command(element, id, pressed)) return true;
     }
     // The right stick's click (command 0x77) toggles the stats too, as its up and down do (the patched bindings, 0x42 /
     // 0x3E): a keyboard has no stick to push, and FH2 Mouse & Keyboard's right stick click key (V, or the middle mouse
@@ -482,19 +483,25 @@ void back_to_brands() {
     apply_level(0, first);
 }
 
-void log_command(int id) {
+void log_command_body(int id, void* element) {
     static int logged = 0;
     const bool nav = (id >= 0x17 && id <= 0x1A) || id == 0x4C || id == 0x4E || id == 0x50 || id == 0x52 || id == 0x3E || id == 0x42;
-    if (!g_log_cmds || nav || logged >= 300) return;
+    if (!g_log_cmds || nav || logged >= 400) return;
     ++logged;
-    logf("command 0x%X pressed (the %s)", id, g_applied_level == 1 ? "car row" : "brand menu");
+    const std::string cls = gcm::class_name(element);
+    logf("command 0x%X (%d) pressed on %s%s (the %s)", id, id, cls.c_str(), element == g_page_obj ? " [the page]" : "",
+         g_applied_level == 1 ? "car row" : "brand menu");
+}
+
+void log_command(int id, void* element) {
+    __try { log_command_body(id, element); } __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
 // The commands the brand menu takes over. Until the ids of A and B are known (GridCarMenu.ini, CmdSelect / CmdBack;
 // platform.log lists the ids pressed) RB enters the selected brand and LB goes back to the brands. The game's own use
 // of LB / RB (the previous / next manufacturer) is off whenever there are brands. A command taken on its press is
 // taken on its release too.
-bool brand_command(int id, bool pressed) {
+bool brand_command(void* element, int id, bool pressed) {
     static int eat_release = 0;
     if (!pressed) {
         if (id == eat_release) {
@@ -506,7 +513,7 @@ bool brand_command(int id, bool pressed) {
     if (!gcm::layout_brand_mode() || !g_row_grid || !g_brand_grid) return false;
     const int level = g_applied_level;
     bool handled    = false;
-    if (id == 0x13 || id == 0x14) {
+    if (element == g_page_obj && (id == 0x13 || id == 0x14)) {
         if (id == 0x14 && level == 0) enter_brand();
         if (id == 0x13 && level == 1) back_to_brands();
         handled = true;
@@ -565,8 +572,8 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
             api->add_page_text(g_mod, "GridCarMenu_Rec", &text_rec, nullptr);
             api->add_page_text(g_mod, "GridCarMenu_Level1", &text_level1, nullptr);
         }
-        g_cmd_select = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdSelect", 0, g_ini.c_str()));
-        g_cmd_back   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdBack", 0, g_ini.c_str()));
+        g_cmd_select = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdSelect", 15, g_ini.c_str()));
+        g_cmd_back   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdBack", 16, g_ini.c_str()));
         g_log_cmds   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"LogCommands", 1, g_ini.c_str()));
         if (api->api_version >= 7)
             if (HANDLE t = CreateThread(nullptr, 0, hook_thread, nullptr, 0, nullptr)) CloseHandle(t);

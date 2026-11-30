@@ -236,7 +236,7 @@ void build_layout() {
         g_recs.clear();
         g_was_brand_mode = false;
         g_level          = 1;
-        g_clear          = 1396.0f;
+        g_clear          = 1728.0f;
         if (g_log) g_log("couldn't read the cars; the grid is laid out without brands");
         return;
     }
@@ -321,7 +321,7 @@ void build_layout() {
         g_runs.clear();
         g_was_brand_mode = false;
         g_level          = 1;   // all the cars in one row, as the game lays them out
-        g_clear          = 1396.0f;
+        g_clear          = 1728.0f;
         if (g_log) g_log("%d cars, no brands in this order: one row", n);
         return;
     }
@@ -353,7 +353,7 @@ void build_layout() {
         g_total_slots = R.last - R.first + 1;
         g_lim_lo      = R.first;
         g_lim_hi      = R.last;
-        g_clear       = 1396.0f;
+        g_clear       = 1728.0f;
     }
     g_tight.assign(static_cast<size_t>((g_total_slots + g_rows - 1) / g_rows), 0);
     g_active = true;
@@ -475,7 +475,16 @@ bool realized_range(void* panel, int* first, int* last) {
     if (!on_screen_items(panel, &vlo, &vhi)) return false;
     const int n     = static_cast<int>(g_slot.size());
     const int ahead = kAheadColumns * g_rows;
-    const int tlo = std::max(std::max(0, g_lim_lo), vlo - ahead), thi = std::min(std::min(n - 1, g_lim_hi), vhi + ahead);
+    int tlo = std::max(std::max(0, g_lim_lo), vlo - ahead), thi = std::min(std::min(n - 1, g_lim_hi), vhi + ahead);
+    if (g_brand_mode && g_level == 0 && !g_runs.empty()) {
+        // The brand menu: the look-ahead is a few brands, whatever number of cars they have (the slot is the run's number).
+        const int runs = static_cast<int>(g_runs.size());
+        const int ahead_brands = 5 * g_rows;
+        const int slo = std::min(runs - 1, std::max(0, g_slot[static_cast<size_t>(vlo)]));
+        const int shi = std::min(runs - 1, std::max(0, g_slot[static_cast<size_t>(vhi)]));
+        tlo = g_runs[static_cast<size_t>(std::max(0, slo - ahead_brands))].first;
+        thi = g_runs[static_cast<size_t>(std::min(runs - 1, shi + ahead_brands))].last;
+    }
     int lo, hi;
     if (g_lo < 0 || g_hi < vlo - 1 || g_lo > vhi + 1) {
         lo = vlo, hi = vhi;   // a jump past what's made: only what's on screen now

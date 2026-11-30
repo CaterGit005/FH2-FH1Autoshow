@@ -5,18 +5,16 @@ fabricante), primero sale un menú con las marcas. Al entrar en una marca sale l
 (coche en grande, estadísticas) con una fila de los coches de esa marca. Si el orden no es por fabricante no hay
 marcas y se ve la pantalla original con todos los coches en la fila.
 
-## Controles (esta versión de prueba)
+## Controles
 - D-pad: moverse por las marcas / por los coches de la marca.
-- **RB**: entrar en la marca seleccionada. **LB**: volver al menú de marcas.
-- A y B todavía no están conectados: el juego los usa con su código interno, que no conocemos.
-  Cada botón pulsado se anota en `platform.log` ("command 0x.. pressed"). Pulsa A y B una vez en la pantalla
-  de marcas, mira el log, y pon los números en `fh2-mods/GridCarMenu.ini`:
+- **A** entra en la marca seleccionada; **B** vuelve al menú de marcas. Sus códigos internos son una suposición
+  (A = 15, B = 16); **RB** entra y **LB** vuelve siempre, por si acaso.
+- Si A o B no hacen lo esperado, mira `platform.log`: cada botón pulsado se anota como
+  "command 0x.. (n) pressed on <elemento>". Pon los números buenos (en decimal) en `fh2-mods/GridCarMenu.ini`:
 
       [GridCarMenu]
-      CmdSelect=<número de A, en decimal>
-      CmdBack=<número de B, en decimal>
-
-  (0x15 en hexadecimal es 21 en decimal.) Con eso A entra en la marca y B vuelve a las marcas.
+      CmdSelect=<número de A>
+      CmdBack=<número de B>
 
 ## Archivos cambiados respecto al repo original
 src/layout.cpp, src/layout.hpp, src/gridcarmenu.cpp, tools/gen_carselect.py, xaml/A_CarSelect.xaml,
