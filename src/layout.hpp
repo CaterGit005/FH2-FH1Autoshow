@@ -44,6 +44,9 @@ void layout_set_on_built(void (*fn)());
 
 // Tiles cut by the edge of the grid are faded: whether this car's is, and a callback when the grid scrolls.
 bool layout_is_cut(void* record);
+// When the cars come in no sort order (a race's car picker lists them as they were bought): `fn` asks the page to sort
+// them, so they can be grouped. Called from build_layout.
+void layout_set_on_unsorted(void (*fn)());
 void layout_set_on_scrolled(void (*fn)());
 
 // Scrolls the grid so the column of item `index` is the first one shown (as far as the end allows). False if the

@@ -35,7 +35,8 @@ ExtentFn o_extent = nullptr;
 RangeFn o_range   = nullptr;
 RangeFn o_keep    = nullptr;
 void (*g_log)(const char*, ...) = nullptr;
-void (*g_on_built)() = nullptr;   // the groups were (re)worked out: the mod refreshes what shows them
+void (*g_on_built)() = nullptr;
+void (*g_on_unsorted)() = nullptr;   // 4 or more cars in no order the groups know: the mod asks the page to sort them   // the groups were (re)worked out: the mod refreshes what shows them
 
 void* g_grid = nullptr;
 bool g_dirty = true;
@@ -82,6 +83,7 @@ bool is_our_panel(void* panel) {
 struct Car {
     bool recommended = false;
     bool special     = false;   // the page's "buy a car" / "rental cars" button, not a car
+    bool current     = false;   // the car the player is in
     long long make = 0, cls = 0, year = 0, decade = 0, bucket = 0, price = 0, value = 0, band = 0;
     std::wstring make_name, bucket_name;   // for the group tabs
 };
@@ -154,6 +156,11 @@ int read_cars(void* grid, std::vector<Car>& cars) {
         Car& c  = cars[static_cast<size_t>(i)];
         void* r = get_property(rec, "IsRecommended");
         c.recommended = r && *reinterpret_cast<unsigned char*>(static_cast<char*>(r) + 0x28);
+        {
+            void* b   = get_property(rec, "IsCurrent");
+            c.current = b && *reinterpret_cast<unsigned char*>(static_cast<char*>(b) + 0x28);
+            release(b);
+        }
         for (const char* f : {"IsBuyCarButton", "IsRentalCarsButton"}) {
             void* b = get_property(rec, f);
             c.special |= b && *reinterpret_cast<unsigned char*>(static_cast<char*>(b) + 0x28);
@@ -219,9 +226,11 @@ void build_layout() {
     // recommended cars (another), then the rest.
     int specials = 0;
     while (specials < n && cars[static_cast<size_t>(specials)].special) ++specials;
-    int head = specials;
+    int cur = specials;   // the current car (the sort puts it first, see gridcarmenu.cpp): a group of its own
+    while (cur < n && cars[static_cast<size_t>(cur)].current) ++cur;
+    int head = cur;
     while (head < n && cars[static_cast<size_t>(head)].recommended) ++head;
-    if (head == n) head = specials;
+    if (head == n) head = cur;
     long long Car::* keys[] = {&Car::make, &Car::cls, &Car::decade, &Car::bucket, &Car::band};   // groups, by sort
     const char* names[]     = {"manufacturer", "class", "decade", "championship", "value"};
     int best = -1, best_runs = 0;
@@ -278,24 +287,31 @@ void build_layout() {
         if (best < 0 && rest >= 1 && rest < 4) best = g_sort >= 0 ? g_sort : 0;
     }
     if (best >= 0) best_runs = runs_of(best);
-    if (best < 0 || rest < 1) {
+    if (best < 0 && rest >= 4 && g_on_unsorted) g_on_unsorted();   // the page sorts them; the groups come next time
+    // Still no key: the buy button and the current car keep their groups, and the rest is one.
+    const bool one_rest = best < 0 && rest >= 1 && head > 0;
+    if ((best < 0 && !one_rest) || rest < 1) {
         if (g_log) g_log("%d cars, no grouping in this order", n);
         return;   // continuous, as the game lays it out
     }
+    if (one_rest) best_runs = 1;
 
     g_slot.resize(static_cast<size_t>(n));
     std::vector<char> group_start;   // per column: a group starts in it
     int s = 0;
     for (int i = 0; i < n; ++i) {
-        const bool starts = i == 0 || (i == specials && specials > 0) || (i == head && head > specials) ||
-                            (i > head && cars[static_cast<size_t>(i)].*keys[best] != cars[static_cast<size_t>(i - 1)].*keys[best]);
+        const bool starts = i == 0 || (i == specials && specials > 0) || (i == cur && cur > specials) ||
+                            (i == head && head > cur) ||
+                            (i > head && !one_rest && cars[static_cast<size_t>(i)].*keys[best] != cars[static_cast<size_t>(i - 1)].*keys[best]);
         if (starts && s % g_rows) s += g_rows - s % g_rows;
         if (starts) {
             const Car& c = cars[static_cast<size_t>(i)];
             static const wchar_t* const kClass[] = {L"D", L"C", L"B", L"A", L"S1", L"S2", L"X"};
             std::wstring name;
             if (i < specials) name = L"BUY CAR";
+            else if (i < cur) name = L"CURRENT CAR";
             else if (i < head) name = L"RECOMMENDED";
+            else if (one_rest) name = L"OTHER CARS";
             else if (best == 0) name = c.make_name;
             else if (best == 1) name = c.cls >= 0 && c.cls < 7 ? kClass[c.cls] : L"?";
             else if (best == 2) name = std::to_wstring(c.decade * 10) + L"s";
@@ -313,8 +329,8 @@ void build_layout() {
     for (int i = 0; i < n; ++i) g_item_at_slot[static_cast<size_t>(g_slot[static_cast<size_t>(i)])] = i;
     g_active = true;
     if (g_on_built) g_on_built();
-    if (g_log) g_log("%d cars in %d groups by %s (%d recommended first), %d columns", n, best_runs, names[best], head,
-                     (s + g_rows - 1) / g_rows);
+    if (g_log) g_log("%d cars in %d groups by %s (%d buy, current or recommended first), %d columns", n, best_runs,
+                     one_rest ? "none" : names[best], head, (s + g_rows - 1) / g_rows);
 }
 
 // Rows: as GetChildRect works them out, the arranged height over the child height (the panel's viewport height
@@ -512,6 +528,7 @@ void layout_tick() {
 void layout_set_poke(void (*poke)()) { g_poke = poke; }
 void layout_set_focus(int index) { g_focus = index; }
 void layout_set_on_built(void (*fn)()) { g_on_built = fn; }
+void layout_set_on_unsorted(void (*fn)()) { g_on_unsorted = fn; }
 
 
 // The panel's IScrollInfo (at +0x1F0), slot 23: SetHorizontalOffset(iface, float), which clamps it to the extent.

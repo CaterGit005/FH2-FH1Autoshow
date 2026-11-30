@@ -125,6 +125,7 @@ PageFn g_setup_orig = nullptr;
 void* g_list = nullptr; // the page's hidden ItemsSelector
 void* g_grid = nullptr; // our CommonListBox "GridList"
 void* volatile g_page_obj = nullptr; // the car page
+LONG g_sorted = 0;                   // its cars were found unsorted and the page asked to sort them (once per page)
 
 void request_sync();
 void tabs_follow(int selected);
@@ -203,6 +204,7 @@ void* setup_detour(void* page) {
     g_held[1] = list;
     g_held[2] = grid;
     g_page_obj = page;
+    g_sorted   = 0;
     g_list     = list;
     g_grid     = grid;
     if (!g_grid) logf("this car page has no grid (another mod's page?); leaving it alone");
@@ -282,6 +284,30 @@ void do_sync() {
 }
 
 volatile LONG g_tick_pending = 0;
+volatile LONG g_sort_pending = 0;   // the cars came unsorted: sort them after the grid's next Update
+
+// A race's car picker lists the cars unsorted (in the order they were bought) until X picks a sort, so they can't be
+// grouped. The page is asked once to sort them by manufacturer (game+0xCB5040 sorts the list, rebuilds it and keeps
+// the sort at +0xA14 for X), after the grid's Update, outside the layout pass that found them unsorted.
+void poke_tick();
+void on_unsorted() {
+    if (g_sorted || !g_page_obj) return;
+    g_sorted = 1;
+    InterlockedExchange(&g_sort_pending, 1);
+    poke_tick();
+}
+
+void apply_sort() {
+    char* page = static_cast<char*>(g_page_obj);
+    if (!page || !car_page_alive()) return;
+    __try {
+        logf("the cars came unsorted (the page's sort was %d); sorting them by manufacturer",
+             *reinterpret_cast<int*>(page + 0xA14));
+        reinterpret_cast<void (*)(void*, int)>(g_base_ + 0xCB5040)(page, 0);   // 0: MakeName (game+0xCA29D0)
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        logf("couldn't sort the cars");
+    }
+}
 void poke_tick() {
     char* grid = static_cast<char*>(g_grid);
     if (!grid) return;
@@ -314,6 +340,7 @@ uint64_t update_detour(void* updatable) {
     }
     const uint64_t r = g_update_orig(updatable);
     if (tabs && g_tab_frames > 0) poke_tick();   // the update unregisters the grid: again next frame
+    if (ours && InterlockedExchange(&g_sort_pending, 0)) apply_sort();
     return r;
 }
 
@@ -402,6 +429,40 @@ bool dispatch_detour(void* element, int id, bool pressed) {
     return g_dispatch_orig(element, id, pressed);
 }
 
+// The page's sort (game+0xCB5040) sorts its cars (the record set at page+0x428: 8-byte records at +0x28) with the
+// quicksort game+0xC95DB0(set, first, last, comparer), then makes the list from them. After it, the current car is
+// moved to the front (after the buy / rental buttons, if they're in it), where the grid gives it a group of its own.
+using SortFn = void (*)(void* set, int first, int last, void* cmp);
+SortFn g_sort_orig = nullptr;
+
+bool record_flag(void* rec, const char* name) {
+    void* b       = gcm::get_property(rec, name);
+    const bool on = b && *reinterpret_cast<unsigned char*>(static_cast<char*>(b) + 0x28);
+    release_obj(b);
+    return on;
+}
+
+void current_first(void* set, int first, int last) {
+    __try {
+        void** recs = *reinterpret_cast<void***>(static_cast<char*>(set) + 0x28);
+        if (!recs) return;
+        int to = first;
+        while (to <= last && (record_flag(recs[to], "IsBuyCarButton") || record_flag(recs[to], "IsRentalCarsButton"))) ++to;
+        for (int i = to; i <= last; ++i)
+            if (record_flag(recs[i], "IsCurrent")) {
+                void* cur = recs[i];
+                for (int j = i; j > to; --j) recs[j] = recs[j - 1];
+                recs[to] = cur;
+                break;
+            }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
+void sort_detour(void* set, int first, int last, void* cmp) {
+    g_sort_orig(set, first, last, cmp);
+    current_first(set, first, last);
+}
+
 DWORD WINAPI hook_thread(LPVOID) {
     char* base = static_cast<char*>(g_api->wait_for_code(0xFFFFFFFFu));
     if (!base) return 0;
@@ -419,7 +480,12 @@ DWORD WINAPI hook_thread(LPVOID) {
     const bool hooked = setup && sel && items && upd;
     gcm::layout_install(g_api, g_mod, base, &logf);
     gcm::layout_set_poke(&poke_tick);
-    gcm::layout_set_on_built(&request_sync);   // the tabs need the groups: refresh them once they're known
+    gcm::layout_set_on_built(&request_sync);     // the tabs need the groups: refresh them once they're known
+    gcm::layout_set_on_unsorted(&on_unsorted);
+    FH2Hook* sorter = g_api->hook_call(g_mod, "CarSelect sort: current car first", base + 0xCB510A,
+                                       reinterpret_cast<void*>(&sort_detour), reinterpret_cast<void**>(&g_sort_orig));
+    if (sorter) g_api->enable_hooks(g_mod, sorter);
+    else logf("could not hook the car page's sort; the current car stays where the sort puts it");
     g_api->hook_function(g_mod, "UIElement::DispatchCommand", base + 0x140B930, reinterpret_cast<void*>(&dispatch_detour),
                          reinterpret_cast<void**>(&g_dispatch_orig));
     if (!hooked) logf("could not hook the car page; the grid won't follow LB/RB, filters or sorting");
