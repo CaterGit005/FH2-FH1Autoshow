@@ -2,7 +2,7 @@
             <local:StringVisConverter x:Key="GCM_StringVis" />
             <local:StringVisConverter x:Key="GCM_StringVis_Inverse" InvertResult="True" />
             <Color x:Key="GCM_Color_Bar">#FF1B2A36</Color>
-            <Color x:Key="GCM_Color_BrandTile">#FF30454F</Color>
+            <Color x:Key="GCM_Color_BrandTile">#B8151515</Color>
             <Color x:Key="GCM_Color_SubText">#FF6A747D</Color>
 
             <!-- ===== The brand menu: one tile per brand (the first car of each brand has it; the others are drawn empty) ===== -->

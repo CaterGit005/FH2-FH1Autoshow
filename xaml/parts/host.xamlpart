@@ -16,6 +16,16 @@
                                                      SelectedIndex="{Binding SelectedIndex, ElementName=List, Mode=TwoWay}"
                                                      VerticalAlignment="Top"
                                                      Height="240" />
+                                <!-- The number of cars of the selected brand -->
+                                <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,246,40,0"
+                                      Visibility="{Binding FH2Mod_Text_GridCarMenu_SelCount, Converter={StaticResource GCM_StringVis}}">
+                                    <local:FZMaterial Color="{StaticResource GCM_Color_BrandTile}" />
+                                    <local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_SelCount}"
+                                                       Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                                       FontSize="30"
+                                                       Color="{StaticResource A_Color_Header_Text}"
+                                                       Margin="24,4,24,6" />
+                                </Grid>
                             </Grid>
                         </Grid>
 

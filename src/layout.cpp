@@ -661,6 +661,14 @@ int layout_run_first(int index) {
     return index;
 }
 
+// How many cars the brand of an item has (0 for the page's buttons, and without brands).
+int layout_run_count_at(int index) {
+    if (!g_brand_mode) return 0;
+    for (const Run& r : g_runs)
+        if (index >= r.first && index <= r.last) return r.gid <= -1000 ? 0 : r.last - r.first + 1;
+    return 0;
+}
+
 // The first car of the brand shown at level 1, or -1.
 int layout_current_run_first() {
     if (!g_brand_mode) return -1;

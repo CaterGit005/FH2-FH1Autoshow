@@ -104,6 +104,7 @@ void* g_grid = nullptr; // the grid on screen now: "BrandGrid" (level 0) or "Car
 void* g_brand_grid = nullptr;   // our CommonListBox "BrandGrid": the brand menu
 void* g_row_grid   = nullptr;   // our CommonListBox "CarRow": the cars of one brand, in a row
 void* volatile g_page_obj = nullptr; // the car page
+int g_sel_count = 0;            // the cars of the selected brand (the page text GridCarMenu_SelCount); 0: none shown
 int g_applied_level = 0;        // the level the page shows now (the page text GridCarMenu_Level1)
 int g_cmd_select = 18;          // GridCarMenu.ini: the command id of A (enter a brand): 0x12 (platform.log of the car page); 0 turns it off
 int g_cmd_back   = 45;          // ... of B (back to the brands): 0x2D (the id B has on the game's popups); 0 turns it off
@@ -205,6 +206,13 @@ void do_sync() {
         }
         int idx = get_selected_index(list);
         if (idx < 0) return;
+        {   // the menu says how many cars the selected brand has
+            const int n = g_applied_level == 0 ? gcm::layout_run_count_at(idx) : 0;
+            if (n != g_sel_count) {
+                g_sel_count = n;
+                g_api->page_text_changed(g_mod, "GridCarMenu_SelCount", nullptr);
+            }
+        }
         if (g_focus_frames > 0 && g_force_idx >= 0) idx = g_force_idx;                         // just changed level
         else if (g_applied_level == 0 && gcm::layout_brand_mode()) idx = gcm::layout_run_first(idx);   // the menu has the first car of each brand
         // The page moved the selection itself, or the level changed: the car's column goes to the left edge.
@@ -416,6 +424,56 @@ void long_name(void*, void* rec, char* out, size_t size) {
 }
 
 // ---- The brand menu -------------------------------------------------------------------------------------------
+// The label under the menu, "12 AVAILABLE", for the brand that is selected. The game has no text for it, so there is
+// a table here: the language is the one of Windows (the game follows it), or GridCarMenu.ini: Language=es (a two-letter code).
+struct LangText {
+    const char* code;
+    const char* many;   // "%d" is the number of cars
+    const char* one;    // for 1 car, or null
+};
+const LangText kLangTexts[] = {
+    {"en", "%d AVAILABLE", nullptr},
+    {"es", "%d DISPONIBLES", "%d DISPONIBLE"},
+    {"fr", "%d DISPONIBLES", "%d DISPONIBLE"},
+    {"de", "%d VERFÜGBAR", nullptr},
+    {"it", "%d DISPONIBILI", "%d DISPONIBILE"},
+    {"pt", "%d DISPONÍVEIS", "%d DISPONÍVEL"},
+    {"nl", "%d BESCHIKBAAR", nullptr},
+    {"sv", "%d TILLGÄNGLIGA", "%d TILLGÄNGLIG"},
+    {"da", "%d TILGÆNGELIGE", "%d TILGÆNGELIG"},
+    {"nb", "%d TILGJENGELIGE", "%d TILGJENGELIG"},
+    {"fi", "SAATAVILLA: %d", nullptr},
+    {"pl", "DOSTĘPNE: %d", nullptr},
+    {"cs", "DOSTUPNÉ: %d", nullptr},
+    {"hu", "ELÉRHETŐ: %d", nullptr},
+    {"tr", "MEVCUT: %d", nullptr},
+    {"ru", "ДОСТУПНО: %d", nullptr},
+    {"ja", "利用可能: %d", nullptr},
+    {"ko", "이용 가능: %d", nullptr},
+    {"zh", "可用: %d", nullptr},
+};
+char g_lang[8] = "";   // the two-letter code in use
+
+void pick_language() {
+    wchar_t buf[96] = {};
+    GetPrivateProfileStringW(L"GridCarMenu", L"Language", L"", buf, 90, g_ini.c_str());
+    if (!buf[0]) GetUserDefaultLocaleName(buf, 90);   // "es-ES", "pt-BR", "zh-CN"
+    int n = 0;
+    while (n < 2 && buf[n] >= L'A' && buf[n] <= L'z') {
+        g_lang[n] = static_cast<char>(buf[n] | 0x20);   // lower case
+        ++n;
+    }
+    g_lang[n] = 0;
+    if (!std::strcmp(g_lang, "no") || !std::strcmp(g_lang, "nn")) std::snprintf(g_lang, sizeof(g_lang), "nb");
+}
+
+void format_available(int count, char* out, size_t size) {
+    const LangText* use = &kLangTexts[0];
+    for (const LangText& t : kLangTexts)
+        if (!std::strcmp(t.code, g_lang)) use = &t;
+    std::snprintf(out, size, count == 1 && use->one ? use->one : use->many, count);
+}
+
 // The page texts of the tiles (see the XAML): GridCarMenu_Hide ("1" on the cars that have no tile in the menu),
 // GridCarMenu_Count ("12 CARS" on the first car of a brand), GridCarMenu_Rec ("1" on the recommended run's), and
 // GridCarMenu_Level1 ("1" while the car row is on screen, "" for the menu).
@@ -435,6 +493,11 @@ void text_rec(void*, void* rec, char* out, size_t size) {
     bool recommended = false;
     const bool rep = rec && gcm::layout_rep_info(rec, &n, &recommended);
     std::snprintf(out, size, "%s", rep && recommended ? "1" : "");
+}
+
+void text_selcount(void*, void*, char* out, size_t size) {
+    if (g_sel_count > 0) format_available(g_sel_count, out, size);
+    else out[0] = 0;
 }
 
 void text_level1(void*, void*, char* out, size_t size) {
@@ -574,7 +637,9 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
             api->add_page_text(g_mod, "GridCarMenu_Count", &text_count, nullptr);
             api->add_page_text(g_mod, "GridCarMenu_Rec", &text_rec, nullptr);
             api->add_page_text(g_mod, "GridCarMenu_Level1", &text_level1, nullptr);
+            api->add_page_text(g_mod, "GridCarMenu_SelCount", &text_selcount, nullptr);
         }
+        pick_language();
         g_cmd_select = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdSelect", 18, g_ini.c_str()));
         g_cmd_back   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdBack", 45, g_ini.c_str()));
         g_log_cmds   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"LogCommands", 1, g_ini.c_str()));

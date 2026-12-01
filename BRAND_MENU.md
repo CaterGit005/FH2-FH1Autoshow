@@ -18,6 +18,16 @@ marcas y se ve la pantalla original con todos los coches en la fila.
   Poniendo 0 en alguno, LB / RB vuelven a servir para entrar / volver. Cada botón pulsado en la página del coche se
   anota en `platform.log` ("command 0x.. (n) pressed on ...").
 
+## Número de coches de la marca
+Debajo del menú, a la derecha, sale el número de coches de la marca seleccionada ("12 DISPONIBLES"), con letras
+blancas sobre el mismo fondo translúcido de los tiles. El texto sale en el idioma de Windows (el juego lo sigue):
+inglés, español, francés, alemán, italiano, portugués, neerlandés, sueco, danés, noruego, finés, polaco, checo,
+húngaro, turco, ruso, japonés, coreano y chino. Si el juego va en otro idioma que Windows, ponlo en
+`fh2-mods/GridCarMenu.ini` con el código de dos letras:
+
+      [GridCarMenu]
+      Language=es
+
 ## Archivos cambiados respecto al repo original
 src/layout.cpp, src/layout.hpp, src/gridcarmenu.cpp, tools/gen_carselect.py, xaml/A_CarSelect.xaml,
 xaml/parts/resources.xamlpart, xaml/parts/host.xamlpart (nuevo), xaml/parts/row.xamlpart (nuevo).
