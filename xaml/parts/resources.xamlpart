@@ -2,6 +2,7 @@
             <local:StringVisConverter x:Key="GCM_StringVis" />
             <local:StringVisConverter x:Key="GCM_StringVis_Inverse" InvertResult="True" />
             <Color x:Key="GCM_Color_Bar">#FF1B2A36</Color>
+            <Color x:Key="GCM_Color_BrandTile">#FF30454F</Color>
             <Color x:Key="GCM_Color_SubText">#FF6A747D</Color>
 
             <!-- ===== The brand menu: one tile per brand (the first car of each brand has it; the others are drawn empty) ===== -->
@@ -47,7 +48,7 @@
                             </TransformGroup>
                         </Grid.RenderTransform>
 
-                                    <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Tile_Background}" />
+                                    <local:FZMaterial Color="{StaticResource GCM_Color_BrandTile}" />
 
                                     <Grid>
                                         <Grid.RowDefinitions>
@@ -61,7 +62,7 @@
                                             <local:FZTextBlock Text="{local:Loc CarFlow.IDS_ModelSelect_IsRecommended}"
                                                                Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis}}"
                                                                Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                                               Color="{StaticResource A_Color_Tile_Text}"
+                                                               Color="{StaticResource A_Color_Header_Text}"
                                                                TextTrimming="CharacterEllipsis"
                                                                Width="265" TextAlignment="Center" HorizontalAlignment="Center"
                                                                Margin="12,8,12,0" />
@@ -74,7 +75,7 @@
                                                               Margin="26,12,26,18" />
                                             <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Star.png"
                                                               Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis}}"
-                                                              Color="{StaticResource GCM_Color_Bar}"
+                                                              Color="{StaticResource A_Color_Header_Text}"
                                                               Width="90" Height="90" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Grid>
 
@@ -89,10 +90,10 @@
                                         </Grid>
 
                                         <local:FZTextBlock Grid.Row="2" Text="{local:Loc CarFlow.IDS_PurchaseCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
+                                           Color="{StaticResource A_Color_Header_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
                                            Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
                         <local:FZTextBlock Grid.Row="2" Text="{local:Loc CarFlow.IDS_RentalCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
+                                           Color="{StaticResource A_Color_Header_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
                                            Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
                                     </Grid>
 
