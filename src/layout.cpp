@@ -9,6 +9,7 @@
 #include <cstdarg>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 // The game's VirtualizingTilePanel (Orientation Vertical: items fill a column, then the next):
@@ -82,6 +83,7 @@ bool is_our_panel(void* panel) {
 struct Car {
     bool recommended = false;
     bool special     = false;   // the page's "buy a car" / "rental cars" button, not a car
+    bool current     = false;   // the car you are driving (the garage)
     long long make = 0, cls = 0, year = 0, decade = 0, bucket = 0, price = 0, value = 0, band = 0;
     std::wstring make_name, bucket_name;   // for the group tabs
 };
@@ -111,7 +113,7 @@ bool g_brand_mode         = false;  // the cars are in runs of one brand now
 bool g_was_brand_mode     = false;
 long long g_brand_gid     = 0;      // the run shown at level 1
 std::vector<Run> g_runs;
-std::unordered_map<void*, std::pair<int, bool>> g_rep_info;   // the first car's record of a run -> {cars in it, recommended run}
+std::unordered_map<void*, std::pair<int, int>> g_rep_info;   // the record of a tile of the menu -> {cars it has, kind: 0 brand, 1 recommended, 2 current car, 3 the page's button}
 int g_lim_lo = 0, g_lim_hi = -1;    // the item indexes whose tiles may be made
 float g_clear = 1500.0f;            // the width of the grid in which the D-pad keeps the selected tile
 std::wstring upper(std::wstring w) {
@@ -172,35 +174,22 @@ int read_cars(void* grid, std::vector<Car>& cars) {
             cars[static_cast<size_t>(i)] = hit->second;
             continue;
         }
-        Car& c  = cars[static_cast<size_t>(i)];
-        void* r = get_property(rec, "IsRecommended");
-        c.recommended = r && *reinterpret_cast<unsigned char*>(static_cast<char*>(r) + 0x28);
-        for (const char* f : {"IsBuyCarButton", "IsRentalCarsButton"}) {
-            void* b = get_property(rec, f);
-            c.special |= b && *reinterpret_cast<unsigned char*>(static_cast<char*>(b) + 0x28);
-            release(b);
+        Car& c = cars[static_cast<size_t>(i)];
+        // The page's buttons and the recommended cars come first, so only the first cars are asked about them.
+        if (i < 160) {
+            void* r       = get_property(rec, "IsRecommended");
+            c.recommended = r && *reinterpret_cast<unsigned char*>(static_cast<char*>(r) + 0x28);
+            release(r);
+            for (const char* f : {"IsBuyCarButton", "IsRentalCarsButton"}) {
+                void* b = get_property(rec, f);
+                c.special |= b && *reinterpret_cast<unsigned char*>(static_cast<char*>(b) + 0x28);
+                release(b);
+            }
         }
-        release(r);
-        c.make   = boxed_key(rec, "MakeID", false);
-        c.cls    = boxed_key(rec, "ClassID", false);
-        c.year   = boxed_key(rec, "Year", false);
-        c.decade = c.year / 10;
-        {
-            void* b = get_property(rec, "CarCreditCost");   // a boxed int
-            c.price = b ? *reinterpret_cast<int*>(static_cast<char*>(b) + 0x28) : 0;
-            release(b);
-            // A car's value (My Cars: the price plus its upgrades, what its Value sort uses); the Autoshow's cars
-            // have it too, or not, and then the price stands for it.
-            void* v = get_property(rec, "CarValue");
-            c.value = v ? *reinterpret_cast<int*>(static_cast<char*>(v) + 0x28) : c.price;
-            release(v);
-        }
-        c.bucket = boxed_key(rec, "CarBucket", true);
-        for (auto [prop, out] : {std::pair<const char*, std::wstring*>{"MakeName", &c.make_name}, {"CarBucket", &c.bucket_name}}) {
-            void* b = get_property(rec, prop);
-            *out    = upper(boxed_string(b));
-            release(b);
-        }
+        void* cu  = get_property(rec, "IsCurrent");
+        c.current = cu && *reinterpret_cast<unsigned char*>(static_cast<char*>(cu) + 0x28);
+        release(cu);
+        c.make = boxed_key(rec, "MakeID", false);
         g_cache.emplace(rec, c);
     }
     g_recs.swap(recs);
@@ -243,67 +232,25 @@ void build_layout() {
     const int n = static_cast<int>(cars.size());
     g_count     = n;
 
-    // The leading recommended cars, then the rest grouped by the key with the fewest runs.
-    // The page's buttons first (buy a car, rental cars: a group of their own, as Forza Horizon 6 has it), then the
-    // recommended cars (another), then the rest.
+    // The page's buttons first (buy a car, rental cars: a tile of their own), then the recommended cars (another),
+    // then the rest.
     int specials = 0;
     while (specials < n && cars[static_cast<size_t>(specials)].special) ++specials;
     int head = specials;
     while (head < n && cars[static_cast<size_t>(head)].recommended) ++head;
     if (head == n) head = specials;
-    long long Car::* keys[] = {&Car::make, &Car::cls, &Car::decade, &Car::bucket, &Car::band};   // groups, by sort
-    const char* names[]     = {"manufacturer", "class", "decade", "championship", "value"};
-    int best = -1, best_runs = 0;
     const int rest = n - head;
 
-    // Which sort the page uses isn't told to the list, so it's read off the cars: each sort puts them in order of its
-    // own key (makes A to Z, classes, years, values; either way), and a filter keeps that order. The sort found last
-    // time is kept while the cars are still in its order (a filter can leave cars that happen to be in order by other
-    // keys too). A key that's the same for every car is what a filter picked; if it's the sort's, the cars are one group.
-    auto in_order = [&](auto&& get) {
-        bool up = true, down = true, varied = false;
-        for (int i = head + 1; i < n; ++i) {
-            const auto a = get(cars[static_cast<size_t>(i - 1)]), b = get(cars[static_cast<size_t>(i)]);
-            up &= !(b < a), down &= !(a < b), varied |= a != b;
-        }
-        return std::pair<bool, bool>{up || down, varied};   // in order; not all the same
-    };
-    const auto by_make  = in_order([](const Car& c) { return c.make_name; });
-    const auto by_class = in_order([](const Car& c) { return c.cls; });
-    const auto by_year  = in_order([](const Car& c) { return c.year; });
-    const auto by_champ = in_order([](const Car& c) { return c.bucket_name; });
-    const auto by_val   = in_order([](const Car& c) { return c.value; });
-    const auto by_price = in_order([](const Car& c) { return c.price; });
-    const bool value_ok = (by_val.first && by_val.second) || (by_price.first && by_price.second);
-    for (Car& c : cars) c.band = price_band(by_val.first && by_val.second ? c.value : c.price);
-    const std::pair<bool, bool> order[5] = {by_make, by_class, by_year, by_champ, {value_ok, value_ok}};
-
-    auto runs_of = [&](int k) {
-        int runs = 0;
-        for (int i = head; i < n; ++i)
-            if (i == head || cars[static_cast<size_t>(i)].*keys[k] != cars[static_cast<size_t>(i - 1)].*keys[k]) ++runs;
-        return runs;
-    };
-    if (rest >= 1 && g_sort >= 0 && order[g_sort].first) {
-        best = g_sort;   // the same sort as before, still in its order (or one group of it)
-    } else {
-        // A new sort: the key the cars are in order of (and that varies), with the fewest groups.
-        for (int k = 0; k < 5; ++k)
-            if (order[k].first && order[k].second && rest >= 4) {
-                const int r = runs_of(k);
-                if (best < 0 || r < best_runs) best = k, best_runs = r;
-            }
-        // Nothing in order: the old guess, the varying key with the fewest groups, if they're groups at all.
-        if (best < 0) {
-            for (int k = 0; k < 4; ++k) {
-                const int r = runs_of(k);
-                if (r > 1 && (best < 0 || r < best_runs)) best = k, best_runs = r;
-            }
-            if (best >= 0 && best_runs * 3 > rest * 2) best = -1;
-        }
-        if (best >= 0) g_sort = best;
+    // Brands: the page has the cars sorted by manufacturer when each make's cars are together (a make that comes
+    // back later means another sort: class, year...). Only the make ids are needed, so nothing else is read.
+    bool together = rest >= 4;
+    if (together) {
+        std::unordered_set<long long> seen;
+        for (int i = head; i < n && together; ++i)
+            if (i == head || cars[static_cast<size_t>(i)].make != cars[static_cast<size_t>(i - 1)].make)
+                together = seen.insert(cars[static_cast<size_t>(i)].make).second;
     }
-    if (best >= 0) best_runs = runs_of(best);
+    const int best = together ? 0 : -1;
     g_lim_hi = n - 1;
 
     // Brands: only when the page has the cars sorted by manufacturer, so each make is a run of its own.
@@ -334,16 +281,38 @@ void build_layout() {
             if (g_runs[r].gid == g_brand_gid) shown = static_cast<int>(r);
         if (shown < 0) g_level = 0;   // none of that brand's cars is left (a filter): back to the menu
     }
-    for (const Run& run : g_runs)
-        g_rep_info[g_recs[static_cast<size_t>(run.first)]] = {run.last - run.first + 1, run.recommended};
-
     g_slot.resize(static_cast<size_t>(n));
     if (g_level == 0) {
-        for (size_t r = 0; r < g_runs.size(); ++r) {
-            for (int i = g_runs[r].first; i <= g_runs[r].last; ++i) g_slot[static_cast<size_t>(i)] = static_cast<int>(r);
-            g_item_at_slot.push_back(g_runs[r].first);
+        int slot = -1;
+        const auto tile = [&](int rep, int count, int kind, int from, int to) {
+            ++slot;
+            g_item_at_slot.push_back(rep);
+            g_rep_info[g_recs[static_cast<size_t>(rep)]] = {count, kind};
+            for (int i = from; i <= to; ++i) g_slot[static_cast<size_t>(i)] = slot;
+        };
+        for (const Run& run : g_runs) {
+            const int size = run.last - run.first + 1;
+            if (run.gid < 0) {   // the page's button, or the recommended cars
+                tile(run.first, size, run.recommended ? 1 : 3, run.first, run.last);
+                continue;
+            }
+            int current = -1;
+            for (int i = run.first; i <= run.last && current < 0; ++i)
+                if (cars[static_cast<size_t>(i)].current) current = i;
+            if (current < 0) {
+                tile(run.first, size, 0, run.first, run.last);
+                continue;
+            }
+            // The current car has a tile of its own (the steering wheel), where it is in its brand's run: the brand's tile
+            // is for the cars before it, or after it when it is the first.
+            if (current > run.first) tile(run.first, size, 0, run.first, current - 1);
+            tile(current, 1, 2, current, current);
+            if (current < run.last) {
+                if (current == run.first) tile(current + 1, size, 0, current + 1, run.last);
+                else for (int i = current + 1; i <= run.last; ++i) g_slot[static_cast<size_t>(i)] = slot;   // empty tiles on the wheel's slot
+            }
         }
-        g_total_slots = static_cast<int>(g_runs.size());
+        g_total_slots = slot + 1;
         g_clear       = 1500.0f;
     } else {
         const Run& R = g_runs[static_cast<size_t>(shown)];
@@ -479,7 +448,7 @@ bool realized_range(void* panel, int* first, int* last) {
     if (g_brand_mode && g_level == 0 && !g_runs.empty()) {
         // The brand menu: the look-ahead is a few brands, whatever number of cars they have (the slot is the run's number).
         const int runs = static_cast<int>(g_runs.size());
-        const int ahead_brands = 5 * g_rows;
+        const int ahead_brands = 2 * g_rows;
         const int slo = std::min(runs - 1, std::max(0, g_slot[static_cast<size_t>(vlo)]));
         const int shi = std::min(runs - 1, std::max(0, g_slot[static_cast<size_t>(vhi)]));
         tlo = g_runs[static_cast<size_t>(std::max(0, slo - ahead_brands))].first;
@@ -678,12 +647,28 @@ int layout_run_first(int index) {
     return index;
 }
 
-// How many cars the brand of an item has (0 for the page's buttons, and without brands).
+// The tile of the menu an item is on: the car whose record has it (the first car of the brand, or the current car).
+int layout_tile_rep(int index) {
+    if (!g_brand_mode || g_level != 0 || index < 0 || index >= static_cast<int>(g_slot.size())) return index;
+    const int slot = g_slot[static_cast<size_t>(index)];
+    return slot >= 0 && slot < static_cast<int>(g_item_at_slot.size()) ? g_item_at_slot[static_cast<size_t>(slot)] : index;
+}
+
+// How many cars the tile an item is on stands for: a brand's, 0 for the page's buttons and the current car's tile.
 int layout_run_count_at(int index) {
-    if (!g_brand_mode) return 0;
-    for (const Run& r : g_runs)
-        if (index >= r.first && index <= r.last) return r.gid <= -1000 ? 0 : r.last - r.first + 1;
-    return 0;
+    if (!g_brand_mode || g_level != 0 || index < 0 || index >= static_cast<int>(g_recs.size())) return 0;
+    const auto it = g_rep_info.find(g_recs[static_cast<size_t>(layout_tile_rep(index))]);
+    if (it == g_rep_info.end()) return 0;
+    return it->second.second == 2 || it->second.second == 3 ? 0 : it->second.first;
+}
+
+// The car to show first when a tile is chosen: the current car for its own tile, the first car of the brand otherwise.
+int layout_enter_index(int rep) {
+    if (rep >= 0 && rep < static_cast<int>(g_recs.size())) {
+        const auto it = g_rep_info.find(g_recs[static_cast<size_t>(rep)]);
+        if (it != g_rep_info.end() && it->second.second == 2) return rep;
+    }
+    return layout_run_first(rep);
 }
 
 // The first car of the brand shown at level 1, or -1.
@@ -695,11 +680,11 @@ int layout_current_run_first() {
 }
 
 // For the tile's texts: a record that has a tile in the brand menu, how many cars its brand has, and if it's the recommended run.
-bool layout_rep_info(void* rec, int* count, bool* recommended) {
+bool layout_rep_info(void* rec, int* count, int* kind) {
     const auto it = g_rep_info.find(rec);
     if (it == g_rep_info.end()) return false;
     *count       = it->second.first;
-    *recommended = it->second.second;
+    *kind  = it->second.second;
     return true;
 }
 

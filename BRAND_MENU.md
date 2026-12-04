@@ -9,9 +9,9 @@ marcas y se ve la pantalla original con todos los coches en la fila.
 - D-pad: moverse por las marcas / por los coches de la marca.
 - **A** entra en la marca (comando 0x12 = 18). **B** vuelve al menú de marcas (comando 0x2D = 45); en el menú de
   marcas B sale de la pantalla como siempre. LB y RB no hacen nada (tampoco el "fabricante anterior / siguiente").
-- Los números se pueden cambiar en `fh2-mods/GridCarMenu.ini` (decimal):
+- Los números se pueden cambiar en `fh2-mods/FH1Autoshow.ini` (decimal):
 
-      [GridCarMenu]
+      [FH1Autoshow]
       CmdSelect=18
       CmdBack=45
 
@@ -23,9 +23,9 @@ Debajo del menú, a la derecha, sale el número de coches de la marca selecciona
 blancas sobre el mismo fondo translúcido de los tiles. El texto sale en el idioma de Windows (el juego lo sigue):
 inglés, español, francés, alemán, italiano, portugués, neerlandés, sueco, danés, noruego, finés, polaco, checo,
 húngaro, turco, ruso, japonés, coreano y chino. Si el juego va en otro idioma que Windows, ponlo en
-`fh2-mods/GridCarMenu.ini` con el código de dos letras:
+`fh2-mods/FH1Autoshow.ini` con el código de dos letras:
 
-      [GridCarMenu]
+      [FH1Autoshow]
       Language=es
 
 ## Archivos cambiados respecto al repo original

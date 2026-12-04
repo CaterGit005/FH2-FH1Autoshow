@@ -93,12 +93,16 @@
                                         <!-- The brand's logo (a star for the recommended cars) -->
                                         <Grid Grid.Row="1" Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
                                             <local:FZMaterial ImageSource="{Binding ManufacturerIcon}"
-                                                              Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis_Inverse}}"
+                                                              Visibility="{Binding FH2Mod_Text_GridCarMenu_Brand, Converter={StaticResource GCM_StringVis}}"
                                                               Margin="26,12,26,18" />
                                             <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Star.png"
                                                               Visibility="{Binding FH2Mod_Text_GridCarMenu_Rec, Converter={StaticResource GCM_StringVis}}"
                                                               Color="{StaticResource A_Color_Header_Text}"
                                                               Width="90" Height="90" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Current.png"
+                                                              Visibility="{Binding FH2Mod_Text_GridCarMenu_Cur, Converter={StaticResource GCM_StringVis}}"
+                                                              Color="{StaticResource A_Color_Header_Text}"
+                                                              Width="110" Height="110" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Grid>
 
                                         <!-- The page's buttons (buy a car, rental cars): their icon -->

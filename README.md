@@ -1,4 +1,4 @@
-<h1 align="center">FH2 Grid Car Menu – Brand Menu Edition</h1>
+<h1 align="center">FH1Autoshow – manufacturer select for Forza Horizon 2</h1>
 
 A **manufacturer select** screen for **Forza Horizon 2** on PC (Azimuth), in the style of the Autoshow in the first
 Forza Horizon. The Autoshow (Buy Car), My Cars and the pre-race car picker open with a row of brand logos; pick a brand
@@ -23,8 +23,8 @@ GridCarMenu is a mod for the [FH2 Mod Platform](https://github.com/Trinculo54/fh
   row leaves the screen as usual. LB and RB are turned off (you no longer need them to jump between manufacturers).
 - **Special tiles.** The Buy car / Rental cars buttons of the race car picker and the Autoshow's Recommended cars each
   get a tile of their own in the brand row.
-- **The garage opens on your car.** My Cars starts on the current car (inside its brand) instead of the brand
-  menu; B takes you to the menu from there.
+- **Your current car has its own tile.** In My Cars the brand row has a tile with the steering wheel icon for the
+  current car, next to its brand's tile. My Cars opens with it selected, and A on it shows the car.
 - **No brands, no menu.** If the list isn't sorted by manufacturer (X to sort), there are no brands to show: you get
   the original page with all the cars in the row, as in the base game. Sorting by manufacturer again brings the menu back.
 
@@ -46,7 +46,7 @@ The game's own stats toggle on D-pad up / down is moved to the right stick, as i
 
 ## Updates
 
-This edition is not tied to the original GridCarMenu: it doesn't check for updates and doesn't use the
+In the Mods menu it is called **FH1Autoshow**, version 1.0.2. This edition is not tied to the original GridCarMenu: it doesn't check for updates and doesn't use the
 original's GitHub repository, so the Mod Platform shouldn't ask you to update it.
 
 ## Installing
@@ -58,15 +58,15 @@ You need Azimuth and the FH2 Mod Platform.
    the same page and hook the same functions, which can crash the game. The file name doesn't matter; only one should be there.
 3. Start the game and open the Autoshow.
 
-To remove it, delete `fh2-mods\GridCarMenu.dll` (and `fh2-mods\GridCarMenu.ini` if there is one).
+To remove it, delete `fh2-mods\GridCarMenu.dll` (and `fh2-mods\FH1Autoshow.ini` if there is one).
 
 ## Settings
 
-In game: **Pause > MODS > YOUR MODS > GridCarMenu** has a switch to turn the mod off (it takes effect after a restart).
-The rest is in `fh2-mods\GridCarMenu.ini`, which is created the first time the mod saves a setting:
+In game: **Pause > MODS > YOUR MODS > FH1Autoshow** has a switch to turn the mod off (it takes effect after a restart).
+The rest is in `fh2-mods\FH1Autoshow.ini`, which is created the first time the mod saves a setting:
 
 ```ini
-[GridCarMenu]
+[FH1Autoshow]
 Enabled=1
 CmdSelect=18
 CmdBack=45
@@ -88,7 +88,7 @@ The ids are the game's internal ones and may differ between game versions. With 
 on a brand's cars, then open `fh2-mods\platform.log` and look for lines like:
 
 ```
-[GridCarMenu] command 0x12 (18) pressed on CarSelectBuy [the page] (the brand menu)
+[FH1Autoshow] command 0x12 (18) pressed on CarSelectBuy [the page] (the brand menu)
 ```
 
 The number in brackets is the one for `CmdSelect` / `CmdBack`. (Only commands that reach the page itself, marked

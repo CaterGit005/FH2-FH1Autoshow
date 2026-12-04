@@ -67,7 +67,10 @@ bool layout_is_current(int index);
 int layout_current_run_first();
 int layout_run_count_at(int index);
 // For the tile's texts.
-bool layout_rep_info(void* rec, int* count, bool* recommended);
+// kind: 0 a brand, 1 the recommended cars, 2 the current car (the steering wheel), 3 one of the page's buttons.
+bool layout_rep_info(void* rec, int* count, int* kind);
+int layout_tile_rep(int index);
+int layout_enter_index(int rep);
 bool layout_hides(void* rec);
 
 } // namespace gcm

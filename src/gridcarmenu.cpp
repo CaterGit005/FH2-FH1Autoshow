@@ -38,11 +38,11 @@ void logf(const char* fmt, ...) {
 }
 
 bool read_enabled() {
-    return GetPrivateProfileIntW(L"GridCarMenu", L"Enabled", 1, g_ini.c_str()) != 0;
+    return GetPrivateProfileIntW(L"FH1Autoshow", L"Enabled", 1, g_ini.c_str()) != 0;
 }
 
 void write_enabled(bool on) {
-    WritePrivateProfileStringW(L"GridCarMenu", L"Enabled", on ? L"1" : L"0", g_ini.c_str());
+    WritePrivateProfileStringW(L"FH1Autoshow", L"Enabled", on ? L"1" : L"0", g_ini.c_str());
 }
 
 bool load_page(const void** data, size_t* size) {
@@ -106,16 +106,18 @@ void* g_row_grid   = nullptr;   // our CommonListBox "CarRow": the cars of one b
 void* volatile g_page_obj = nullptr; // the car page
 int g_sel_count = 0;            // the cars of the selected brand (the page text GridCarMenu_SelCount); 0: none shown
 int g_applied_level = 0;        // the level the page shows now (the page text GridCarMenu_Level1)
-int g_cmd_select = 18;          // GridCarMenu.ini: the command id of A (enter a brand): 0x12 (platform.log of the car page); 0 turns it off
+int g_cmd_select = 18;          // FH1Autoshow.ini: the command id of A (enter a brand): 0x12 (platform.log of the car page); 0 turns it off
 int g_cmd_back   = 45;          // ... of B (back to the brands): 0x2D (the id B has on the game's popups); 0 turns it off
-int g_log_cmds   = 1;           // GridCarMenu.ini LogCommands: write the command ids pressed to platform.log
+int g_log_cmds   = 1;           // FH1Autoshow.ini LogCommands: write the command ids pressed to platform.log
 volatile LONG g_force_idx    = -1;   // after a change of level: the car to focus in the new grid
 volatile LONG g_focus_frames = 0;    // frames left to keep asking for that
-volatile LONG g_open_syncs   = 0;    // after the page opens: the syncs in which to look for the current car (the garage opens on it)
+int g_back_rep = -1;                 // the tile of the menu the car row was opened from
+volatile LONG g_pending_nav  = 0;    // a D-pad press that came before the new grid was ready: done when it is
 
 void request_sync();
 void apply_level(int level, int force_index);
 bool brand_command(void* element, int id, bool pressed);
+bool navigate_safe(int id);
 void log_command(int id, void* element);
 // Set when the player presses a button that makes the page jump to another group (LB/RB, View for Jump to
 // manufacturer, X for a new sort...), cleared by the D-pad and by the next selection change: only a selection
@@ -151,7 +153,6 @@ void* setup_detour(void* page) {
     g_applied_level = 0;
     InterlockedExchange(&g_force_idx, -1);
     InterlockedExchange(&g_focus_frames, 0);
-    InterlockedExchange(&g_open_syncs, 6);
     gcm::layout_set_grid(g_grid);
     request_sync();
     return r;
@@ -206,6 +207,11 @@ void do_sync() {
             apply_level(gcm::layout_level(), -1);
             return;
         }
+        // A D-pad press that came while the grid that had just come wasn't ready: now it is.
+        if (g_pending_nav != 0 && gcm::layout_active()) {
+            const int id = static_cast<int>(InterlockedExchange(&g_pending_nav, 0));
+            if (navigate_safe(id)) return;
+        }
         int idx = get_selected_index(list);
         if (idx < 0) return;
         {   // the menu says how many cars the selected brand has
@@ -215,20 +221,8 @@ void do_sync() {
                 g_api->page_text_changed(g_mod, "GridCarMenu_SelCount", nullptr);
             }
         }
-        // The garage (My Cars) opens with the current car selected: show that car, not the menu with its brand.
-        if (g_open_syncs > 0 && g_applied_level == 0 && gcm::layout_brand_mode()) {
-            InterlockedDecrement(&g_open_syncs);
-            long long gid = 0;
-            bool special  = false;
-            if (gcm::layout_is_current(idx) && gcm::layout_run_at(idx, &gid, &special) && !special) {
-                InterlockedExchange(&g_open_syncs, 0);
-                gcm::layout_set_brand(gid);
-                apply_level(1, idx);
-                return;
-            }
-        }
         if (g_focus_frames > 0 && g_force_idx >= 0) idx = g_force_idx;                         // just changed level
-        else if (g_applied_level == 0 && gcm::layout_brand_mode()) idx = gcm::layout_run_first(idx);   // the menu has the first car of each brand
+        else if (g_applied_level == 0 && gcm::layout_brand_mode()) idx = gcm::layout_tile_rep(idx);   // the menu has a tile for the first car of each brand, and for the current car
         // The page moved the selection itself, or the level changed: the car's column goes to the left edge.
         const bool jump = InterlockedExchange(&g_jump_armed, 0) != 0;
         if (!jump || !gcm::layout_scroll_to_column_of(idx)) {
@@ -313,13 +307,21 @@ bool navigate(int id) {
     }
     void* list = g_list;
     void* grid = g_grid;
-    if (!list || !grid || !gcm::layout_active()) return false;
-    const int cur = get_selected_index(list);
+    if (!list || !grid) return false;
+    if (!gcm::layout_active()) {
+        // The layout of the grid that has just come isn't ready: the game's own move would do nothing, so keep the press.
+        if (g_focus_frames > 0) {
+            InterlockedExchange(&g_pending_nav, id);
+            return true;
+        }
+        return false;
+    }
+    int cur = get_selected_index(list);
+    if (g_focus_frames > 0 && g_force_idx >= 0) cur = static_cast<int>(g_force_idx);   // the focus asked for is where the player is
     if (cur < 0) return false;
     // A move by the player wins over the focus asked for when the level changed (else the first move would be undone).
     InterlockedExchange(&g_focus_frames, 0);
     InterlockedExchange(&g_force_idx, -1);
-    InterlockedExchange(&g_open_syncs, 0);
     const int target = gcm::layout_neighbour(cur, dcol, drow);
     if (target >= 0 && target != cur) {
         gcm::layout_reveal(target);   // a tile that isn't made yet can't take the focus
@@ -443,7 +445,7 @@ void long_name(void*, void* rec, char* out, size_t size) {
 
 // ---- The brand menu -------------------------------------------------------------------------------------------
 // The label under the menu, "12 AVAILABLE", for the brand that is selected. The game has no text for it, so there is
-// a table here: the language is the one of Windows (the game follows it), or GridCarMenu.ini: Language=es (a two-letter code).
+// a table here: the language is the one of Windows (the game follows it), or FH1Autoshow.ini: Language=es (a two-letter code).
 struct LangText {
     const char* code;
     const char* many;   // "%d" is the number of cars
@@ -474,7 +476,7 @@ char g_lang[8] = "";   // the two-letter code in use
 
 void pick_language() {
     wchar_t buf[96] = {};
-    GetPrivateProfileStringW(L"GridCarMenu", L"Language", L"", buf, 90, g_ini.c_str());
+    GetPrivateProfileStringW(L"FH1Autoshow", L"Language", L"", buf, 90, g_ini.c_str());
     if (!buf[0]) GetUserDefaultLocaleName(buf, 90);   // "es-ES", "pt-BR", "zh-CN"
     int n = 0;
     while (n < 2 && buf[n] >= L'A' && buf[n] <= L'z') {
@@ -499,19 +501,15 @@ void text_hide(void*, void* rec, char* out, size_t size) {
     std::snprintf(out, size, "%s", rec && gcm::layout_hides(rec) ? "1" : "");
 }
 
-void text_count(void*, void* rec, char* out, size_t size) {
-    int n = 0;
-    bool recommended = false;
-    out[0] = 0;
-    if (rec && gcm::layout_rep_info(rec, &n, &recommended)) std::snprintf(out, size, n == 1 ? "%d CAR" : "%d CARS", n);
+// kind of the tile that has this record (see layout.hpp): "1" if it is that kind, "" if not.
+void kind_text(void* rec, int want, char* out, size_t size) {
+    int n = 0, kind = -1;
+    const bool rep = rec && gcm::layout_rep_info(rec, &n, &kind);
+    std::snprintf(out, size, "%s", rep && kind == want ? "1" : "");
 }
-
-void text_rec(void*, void* rec, char* out, size_t size) {
-    int n = 0;
-    bool recommended = false;
-    const bool rep = rec && gcm::layout_rep_info(rec, &n, &recommended);
-    std::snprintf(out, size, "%s", rep && recommended ? "1" : "");
-}
+void text_brand(void*, void* rec, char* out, size_t size) { kind_text(rec, 0, out, size); }
+void text_rec(void*, void* rec, char* out, size_t size) { kind_text(rec, 1, out, size); }
+void text_cur(void*, void* rec, char* out, size_t size) { kind_text(rec, 2, out, size); }
 
 void text_selcount(void*, void*, char* out, size_t size) {
     if (g_sel_count > 0) format_available(g_sel_count, out, size);
@@ -553,11 +551,13 @@ void enter_brand() {
     __try { cur = g_list ? get_selected_index(g_list) : -1; } __except (EXCEPTION_EXECUTE_HANDLER) { cur = -1; }
     if (cur < 0 || !gcm::layout_run_at(cur, &gid, &special) || special) return;
     gcm::layout_set_brand(gid);
-    apply_level(1, gcm::layout_run_first(cur));
+    g_back_rep = cur;   // B comes back to this tile
+    apply_level(1, gcm::layout_enter_index(cur));
 }
 
 void back_to_brands() {
-    int first = gcm::layout_current_run_first();
+    int first = g_back_rep;
+    if (first < 0) first = gcm::layout_current_run_first();
     if (first < 0) {
         __try { first = g_list ? get_selected_index(g_list) : -1; } __except (EXCEPTION_EXECUTE_HANDLER) { first = -1; }
     }
@@ -578,7 +578,7 @@ void log_command(int id, void* element) {
     __try { log_command_body(id, element); } __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
-// The commands the brand menu takes over. Until the ids of A and B are known (GridCarMenu.ini, CmdSelect / CmdBack;
+// The commands the brand menu takes over. Until the ids of A and B are known (FH1Autoshow.ini, CmdSelect / CmdBack;
 // platform.log lists the ids pressed) RB enters the selected brand and LB goes back to the brands. The game's own use
 // of LB / RB (the previous / next manufacturer) is off whenever there are brands. A command taken on its press is
 // taken on its release too.
@@ -596,7 +596,7 @@ bool brand_command(void* element, int id, bool pressed) {
     bool handled    = false;
     if (element == g_page_obj && (id == 0x13 || id == 0x14)) {
         // LB / RB: the game's previous / next manufacturer is off whenever there are brands. They enter / leave a brand
-        // only until A and B are set up (GridCarMenu.ini); with both set they do nothing.
+        // only until A and B are set up (FH1Autoshow.ini); with both set they do nothing.
         const bool ab_set = g_cmd_select != 0 && g_cmd_back != 0;
         if (!ab_set && id == 0x14 && level == 0) enter_brand();
         if (!ab_set && id == 0x13 && level == 1) back_to_brands();
@@ -625,8 +625,8 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
 
     FH2ModInfo info{};
     info.size             = sizeof info;
-    info.name             = "GridCarMenu";
-    info.version          = GRIDCARMENU_VERSION;
+    info.name             = "FH1Autoshow";
+    info.version          = "1.0.2";
     info.github_repo      = "";   // not the original GridCarMenu's repository: its releases are not this mod's updates
     info.platform_version = FH2MOD_PLATFORM_VERSION;
     info.check_updates    = 0;
@@ -634,14 +634,14 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     g_mod                 = api->register_mod(&info);
     if (!g_mod) return 1;
 
-    g_ini = std::wstring(api->azimuth_dir) + L"/fh2-mods/GridCarMenu.ini";
+    g_ini = std::wstring(api->azimuth_dir) + L"/fh2-mods/FH1Autoshow.ini";
     const bool enabled = read_enabled();
 
     FH2Setting s{};
     s.size          = sizeof s;
     s.key           = "Grid";
-    s.label         = "Grid car menu";
-    s.description   = "Autoshow and My Cars as a grid of tiles.";
+    s.label         = "FH1 Autoshow menu";
+    s.description   = "Manufacturer select first in the Autoshow and My Cars.";
     s.value         = enabled ? 1 : 0;
     s.needs_restart = 1;
     s.on_change     = on_toggle;
@@ -652,15 +652,16 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
         if (api->api_version >= 11) api->add_page_text(g_mod, "GridCarMenu_LongName", &long_name, nullptr);
         if (api->api_version >= 11) {
             api->add_page_text(g_mod, "GridCarMenu_Hide", &text_hide, nullptr);
-            api->add_page_text(g_mod, "GridCarMenu_Count", &text_count, nullptr);
+            api->add_page_text(g_mod, "GridCarMenu_Brand", &text_brand, nullptr);
+            api->add_page_text(g_mod, "GridCarMenu_Cur", &text_cur, nullptr);
             api->add_page_text(g_mod, "GridCarMenu_Rec", &text_rec, nullptr);
             api->add_page_text(g_mod, "GridCarMenu_Level1", &text_level1, nullptr);
             api->add_page_text(g_mod, "GridCarMenu_SelCount", &text_selcount, nullptr);
         }
         pick_language();
-        g_cmd_select = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdSelect", 18, g_ini.c_str()));
-        g_cmd_back   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"CmdBack", 45, g_ini.c_str()));
-        g_log_cmds   = static_cast<int>(GetPrivateProfileIntW(L"GridCarMenu", L"LogCommands", 1, g_ini.c_str()));
+        g_cmd_select = static_cast<int>(GetPrivateProfileIntW(L"FH1Autoshow", L"CmdSelect", 18, g_ini.c_str()));
+        g_cmd_back   = static_cast<int>(GetPrivateProfileIntW(L"FH1Autoshow", L"CmdBack", 45, g_ini.c_str()));
+        g_log_cmds   = static_cast<int>(GetPrivateProfileIntW(L"FH1Autoshow", L"LogCommands", 1, g_ini.c_str()));
         if (api->api_version >= 7)
             if (HANDLE t = CreateThread(nullptr, 0, hook_thread, nullptr, 0, nullptr)) CloseHandle(t);
     } else {
