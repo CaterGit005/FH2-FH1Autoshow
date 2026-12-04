@@ -653,6 +653,23 @@ bool layout_run_at(int index, long long* gid, bool* special) {
     return false;
 }
 
+// Whether the car at an index is the current one (the garage's "IsCurrent": the car you are driving).
+bool car_flag(void* rec, const char* prop) {
+    void* b = get_property(rec, prop);
+    const bool on = b && *reinterpret_cast<unsigned char*>(static_cast<char*>(b) + 0x28);
+    release(b);
+    return on;
+}
+
+bool layout_is_current(int index) {
+    __try {
+        if (index < 0 || index >= static_cast<int>(g_recs.size())) return false;
+        return car_flag(g_recs[static_cast<size_t>(index)], "IsCurrent");
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+}
+
 // The first car of the run an item is in (the one the brand menu has a tile for); the item itself without brands.
 int layout_run_first(int index) {
     if (!g_brand_mode) return index;

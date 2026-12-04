@@ -62,6 +62,8 @@ void layout_switch(void* grid, int level);
 void layout_set_brand(long long gid);
 bool layout_run_at(int index, long long* gid, bool* special);
 int layout_run_first(int index);
+// The car at this index is the current one (the garage opens on it, not on its brand).
+bool layout_is_current(int index);
 int layout_current_run_first();
 int layout_run_count_at(int index);
 // For the tile's texts.

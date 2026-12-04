@@ -111,6 +111,7 @@ int g_cmd_back   = 45;          // ... of B (back to the brands): 0x2D (the id B
 int g_log_cmds   = 1;           // GridCarMenu.ini LogCommands: write the command ids pressed to platform.log
 volatile LONG g_force_idx    = -1;   // after a change of level: the car to focus in the new grid
 volatile LONG g_focus_frames = 0;    // frames left to keep asking for that
+volatile LONG g_open_syncs   = 0;    // after the page opens: the syncs in which to look for the current car (the garage opens on it)
 
 void request_sync();
 void apply_level(int level, int force_index);
@@ -150,6 +151,7 @@ void* setup_detour(void* page) {
     g_applied_level = 0;
     InterlockedExchange(&g_force_idx, -1);
     InterlockedExchange(&g_focus_frames, 0);
+    InterlockedExchange(&g_open_syncs, 6);
     gcm::layout_set_grid(g_grid);
     request_sync();
     return r;
@@ -211,6 +213,18 @@ void do_sync() {
             if (n != g_sel_count) {
                 g_sel_count = n;
                 g_api->page_text_changed(g_mod, "GridCarMenu_SelCount", nullptr);
+            }
+        }
+        // The garage (My Cars) opens with the current car selected: show that car, not the menu with its brand.
+        if (g_open_syncs > 0 && g_applied_level == 0 && gcm::layout_brand_mode()) {
+            InterlockedDecrement(&g_open_syncs);
+            long long gid = 0;
+            bool special  = false;
+            if (gcm::layout_is_current(idx) && gcm::layout_run_at(idx, &gid, &special) && !special) {
+                InterlockedExchange(&g_open_syncs, 0);
+                gcm::layout_set_brand(gid);
+                apply_level(1, idx);
+                return;
             }
         }
         if (g_focus_frames > 0 && g_force_idx >= 0) idx = g_force_idx;                         // just changed level
@@ -302,6 +316,10 @@ bool navigate(int id) {
     if (!list || !grid || !gcm::layout_active()) return false;
     const int cur = get_selected_index(list);
     if (cur < 0) return false;
+    // A move by the player wins over the focus asked for when the level changed (else the first move would be undone).
+    InterlockedExchange(&g_focus_frames, 0);
+    InterlockedExchange(&g_force_idx, -1);
+    InterlockedExchange(&g_open_syncs, 0);
     const int target = gcm::layout_neighbour(cur, dcol, drow);
     if (target >= 0 && target != cur) {
         gcm::layout_reveal(target);   // a tile that isn't made yet can't take the focus
@@ -513,7 +531,7 @@ void apply_level(int level, int force_index) {
     g_grid          = next;
     gcm::layout_switch(next, level);
     InterlockedExchange(&g_force_idx, force_index);
-    InterlockedExchange(&g_focus_frames, force_index >= 0 ? 24 : 0);
+    InterlockedExchange(&g_focus_frames, force_index >= 0 ? 45 : 0);
     InterlockedExchange(&g_jump_armed, 1);
     g_api->page_text_changed(g_mod, "GridCarMenu_Level1", nullptr);
     request_sync();
@@ -609,9 +627,9 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     info.size             = sizeof info;
     info.name             = "GridCarMenu";
     info.version          = GRIDCARMENU_VERSION;
-    info.github_repo      = "qiangqiang101/FH2-GridCarMenu";
+    info.github_repo      = "";   // not the original GridCarMenu's repository: its releases are not this mod's updates
     info.platform_version = FH2MOD_PLATFORM_VERSION;
-    info.check_updates    = 1;
+    info.check_updates    = 0;
     info.description      = "Shows the brands first in the Autoshow and My Cars, then the game's own car page with that brand's cars.";
     g_mod                 = api->register_mod(&info);
     if (!g_mod) return 1;
