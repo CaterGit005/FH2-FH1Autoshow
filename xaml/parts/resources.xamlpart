@@ -83,20 +83,10 @@
                                                               Width="110" Height="110" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Grid>
 
-                                        <!-- The page's buttons (buy a car, rental cars): their icon -->
-                                        <Grid Grid.Row="1">
-                                            <local:FZMaterial ImageSource="{Binding SmallThumbnail}" Margin="8,0,8,2" MaxHeight="128" HorizontalAlignment="Center"
-                                                  Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}"
-                                                  Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
-                                <local:FZMaterial ImageSource="{Binding SmallThumbnail}" Margin="8,0,8,2" MaxHeight="128" HorizontalAlignment="Center"
-                                                  Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}"
-                                                  Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
-                                        </Grid>
-
-                                        <local:FZTextBlock Grid.Row="2" Text="{local:Loc CarFlow.IDS_PurchaseCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                        <local:FZTextBlock Grid.Row="1" Text="{local:Loc CarFlow.IDS_PurchaseCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
                                            Color="{StaticResource A_Color_Header_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
                                            Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
-                        <local:FZTextBlock Grid.Row="2" Text="{local:Loc CarFlow.IDS_RentalCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                        <local:FZTextBlock Grid.Row="1" Text="{local:Loc CarFlow.IDS_RentalCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
                                            Color="{StaticResource A_Color_Header_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
                                            Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
                                     </Grid>
@@ -168,20 +158,11 @@
                                     <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Tile_Background}" />
 
                                     <Grid>
-                                        <Grid Style="{StaticResource A_Style_FrameworkElement_HiddenForRentBuy}">
+                                        <Grid>
                                             <local:FZMaterial ImageSource="{Binding SmallThumbnail}"
                                                               Height="146" Margin="0,8,0,0"
                                                               HorizontalAlignment="Center" VerticalAlignment="Top"
                                                               Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
-                                        </Grid>
-
-                                        <Grid>
-                                            <local:FZMaterial ImageSource="{Binding SmallThumbnail}" Margin="8,8,8,40" MaxHeight="110" HorizontalAlignment="Center"
-                                                  Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}"
-                                                  Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
-                                <local:FZMaterial ImageSource="{Binding SmallThumbnail}" Margin="8,8,8,40" MaxHeight="110" HorizontalAlignment="Center"
-                                                  Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}"
-                                                  Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
                                         </Grid>
 
                                         <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Margin="0,0,6,9">

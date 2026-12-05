@@ -234,6 +234,13 @@ void do_sync() {
             const int id = static_cast<int>(InterlockedExchange(&g_pending_nav, 0));
             if (navigate_safe(id)) return;
         }
+        // The tiles made before the layout was known have their texts (logo, star, hidden) from then: say they changed.
+        static int seen_serial = -1;
+        if (seen_serial != gcm::layout_build_serial()) {
+            seen_serial = gcm::layout_build_serial();
+            for (const char* name : {"GridCarMenu_Hide", "GridCarMenu_Brand", "GridCarMenu_Rec", "GridCarMenu_Cur"})
+                g_api->page_text_changed(g_mod, name, nullptr);
+        }
         if (g_resume_pending != 0) {
             if (gcm::layout_brand_mode() && g_applied_level == 0) {
                 InterlockedExchange(&g_resume_pending, 0);

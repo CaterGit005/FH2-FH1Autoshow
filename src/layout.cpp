@@ -5,6 +5,7 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <cstdarg>
 #include <string>
@@ -109,6 +110,7 @@ struct Run {
 };
 constexpr int kFarSlot = 1 << 28;
 int g_level               = 0;      // 0: the brand menu, 1: the car row
+int g_build_serial        = 0;      // counts the layouts worked out
 bool g_brand_mode         = false;  // the cars are in runs of one brand now
 bool g_was_brand_mode     = false;
 long long g_brand_gid     = 0;      // the run shown at level 1
@@ -335,6 +337,19 @@ void build_layout() {
     }
     g_tight.assign(static_cast<size_t>((g_total_slots + g_rows - 1) / g_rows), 0);
     g_active = true;
+    ++g_build_serial;
+    if (g_log && g_level == 0) {
+        // the first tiles of the menu: [car index, kind, cars], to see what the first slots are
+        char buf[200] = {};
+        int len       = 0;
+        for (size_t k = 0; k < g_item_at_slot.size() && k < 5 && len < 160; ++k) {
+            const int rep_idx = g_item_at_slot[k];
+            const auto it     = g_rep_info.find(g_recs[static_cast<size_t>(rep_idx)]);
+            len += std::snprintf(buf + len, sizeof(buf) - static_cast<size_t>(len), " [%d kind %d x%d]", rep_idx,
+                                 it == g_rep_info.end() ? -1 : it->second.second, it == g_rep_info.end() ? 0 : it->second.first);
+        }
+        g_log("menu: %d tiles, specials %d, head %d; the first:%s", g_total_slots, specials, head, buf);
+    }
     if (g_on_built) g_on_built();
     if (g_log) g_log("%d cars in %d brands, level %d, %d columns", n, static_cast<int>(g_runs.size()), g_level,
                      (g_total_slots + g_rows - 1) / g_rows);
@@ -464,11 +479,24 @@ bool realized_range(void* panel, int* first, int* last) {
         thi = g_runs[static_cast<size_t>(std::min(runs - 1, shi + ahead_brands))].last;
     }
     int lo, hi;
-    if (g_lo < 0 || g_hi < vlo - 1 || g_lo > vhi + 1) {
+    const bool jump = g_lo < 0 || g_hi < vlo - 1 || g_lo > vhi + 1;
+    if (jump) {
         lo = vlo, hi = vhi;   // a jump past what's made: only what's on screen now
     } else {
         lo = std::max(tlo, std::min(g_lo, vlo));
         hi = std::min(thi, std::max(g_hi, vhi));
+    }
+    if (g_brand_mode && g_level == 0) {
+        // The brand menu has an empty tile for every car of a brand on its slot, and a big brand (50 cars) made at once
+        // stops the game for half a second. A few tiles per pass instead (the tick asks for the next pass).
+        constexpr int kStepItems = 4;
+        if (jump) {
+            hi = std::min(hi, vlo + kStepItems);
+        } else {
+            hi = std::min(hi, std::max(g_hi, vlo) + kStepItems);
+            lo = std::max(lo, std::min(g_lo, vhi) - kStepItems);
+        }
+        if (lo > hi) lo = hi;
     }
     // One more tile ahead, on the side that has fewer.
     if (hi < thi && (lo <= tlo || hi - vhi <= vlo - lo)) ++hi;
@@ -616,6 +644,7 @@ void layout_switch(void* grid, int level) {
 }
 
 int layout_level() { return g_level; }
+int layout_build_serial() { return g_build_serial; }
 long long layout_brand_gid() { return g_brand_gid; }
 bool layout_brand_mode() { return g_brand_mode; }
 void layout_set_brand(long long gid) { g_brand_gid = gid; }
