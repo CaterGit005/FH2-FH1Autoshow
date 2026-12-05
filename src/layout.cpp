@@ -222,7 +222,8 @@ void build_layout() {
         g_was_brand_mode = false;
         g_level          = 1;
         g_clear          = 1728.0f;
-        if (g_log) g_log("couldn't read the cars; the grid is laid out without brands");
+        g_dirty          = true;   // the page may not have its list yet: try again at the next layout
+        if (g_log) g_log("couldn't read the cars; the grid is laid out without brands (will try again)");
         return;
     }
     const int n = static_cast<int>(cars.size());
@@ -237,26 +238,38 @@ void build_layout() {
     if (head == n) head = specials;
     const int rest = n - head;
 
-    // Brands: the page has the cars sorted by manufacturer when each make's cars are together (a make that comes
-    // back later means another sort: class, year...). Only the make ids are needed, so nothing else is read.
-    bool together = rest >= 4;
-    if (together) {
+    // Brands: the page has the cars sorted by manufacturer when each make's cars are together. A make that comes back
+    // later is one more tile of that brand (a car pinned at the top of the garage, say); a list with many of them is
+    // another sort (class, year...). Only the make ids are needed, so nothing else is read.
+    int distinct = 0, runs_main = 0;
+    {
         std::unordered_set<long long> seen;
-        for (int i = head; i < n && together; ++i)
-            if (i == head || cars[static_cast<size_t>(i)].make != cars[static_cast<size_t>(i - 1)].make)
-                together = seen.insert(cars[static_cast<size_t>(i)].make).second;
+        for (int i = head; i < n; ++i)
+            if (i == head || cars[static_cast<size_t>(i)].make != cars[static_cast<size_t>(i - 1)].make) {
+                ++runs_main;
+                seen.insert(cars[static_cast<size_t>(i)].make);
+            }
+        distinct = static_cast<int>(seen.size());
     }
+    const bool together = rest >= 4 && runs_main - distinct <= 2 + distinct / 8;
     const int best = together ? 0 : -1;
     g_lim_hi = n - 1;
 
     // Brands: only when the page has the cars sorted by manufacturer, so each make is a run of its own.
     bool brands = false;
     if (best == 0 && rest >= 1) {
+        std::unordered_map<long long, int> times;   // runs a make has had so far
         for (int i = 0; i < n; ++i) {
-            const Car& c        = cars[static_cast<size_t>(i)];
-            const long long gid = i < specials ? -1000 - i : (i < head ? -2 : c.make);
-            if (i > 0 && gid == g_runs.back().gid) g_runs.back().last = i;
-            else g_runs.push_back({i, i, gid, gid == -2});
+            const Car& c = cars[static_cast<size_t>(i)];
+            if (i > 0 && i >= head && c.make == cars[static_cast<size_t>(i - 1)].make && g_runs.back().gid >= 0) {
+                g_runs.back().last = i;
+                continue;
+            }
+            if (i < specials) g_runs.push_back({i, i, -1000 - i, false});
+            else if (i < head) {
+                if (i > specials && g_runs.back().gid == -2) g_runs.back().last = i;
+                else g_runs.push_back({i, i, -2, true});
+            } else g_runs.push_back({i, i, c.make + 1000000000LL * times[c.make]++, false});
         }
         brands = g_runs.size() >= 2;
     }
@@ -265,7 +278,7 @@ void build_layout() {
         g_was_brand_mode = false;
         g_level          = 1;   // all the cars in one row, as the game lays them out
         g_clear          = 1728.0f;
-        if (g_log) g_log("%d cars, no brands in this order: one row", n);
+        if (g_log) g_log("%d cars (%d after the recommended ones): %d runs of %d makes, no brands in this order: one row", n, rest, runs_main, distinct);
         return;
     }
     if (!g_was_brand_mode) g_level = 0;   // the brands have just come (a new page, or the sort is by manufacturer again)
@@ -603,6 +616,7 @@ void layout_switch(void* grid, int level) {
 }
 
 int layout_level() { return g_level; }
+long long layout_brand_gid() { return g_brand_gid; }
 bool layout_brand_mode() { return g_brand_mode; }
 void layout_set_brand(long long gid) { g_brand_gid = gid; }
 

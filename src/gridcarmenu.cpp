@@ -112,6 +112,11 @@ int g_log_cmds   = 1;           // FH1Autoshow.ini LogCommands: write the comman
 volatile LONG g_force_idx    = -1;   // after a change of level: the car to focus in the new grid
 volatile LONG g_focus_frames = 0;    // frames left to keep asking for that
 int g_back_rep = -1;                 // the tile of the menu the car row was opened from
+// Coming back from buying a car: the page is set up again, and has to show that brand's cars, not the menu.
+ULONGLONG g_resume_tick = 0;         // when A was last pressed on a car of the Autoshow's car row
+long long g_resume_gid  = 0;         // ... and the brand it was
+bool g_resume_armed     = false;     // A was pressed on a car in the Autoshow ("CarSelectBuy") and the page hasn't been set up since
+volatile LONG g_resume_pending = 0;  // the page has been set up again after that: go back to the brand once the layout is known
 volatile LONG g_pending_nav  = 0;    // a D-pad press that came before the new grid was ready: done when it is
 
 void request_sync();
@@ -119,6 +124,7 @@ void apply_level(int level, int force_index);
 bool brand_command(void* element, int id, bool pressed);
 bool navigate_safe(int id);
 void log_command(int id, void* element);
+void page_class(void* page, char* out, size_t size);
 // Set when the player presses a button that makes the page jump to another group (LB/RB, View for Jump to
 // manufacturer, X for a new sort...), cleared by the D-pad and by the next selection change: only a selection
 // change it's set for puts the selected car's group in the first column. The D-pad just scrolls the car into view.
@@ -159,6 +165,14 @@ void* setup_detour(void* page) {
     g_back_rep = -1;
     InterlockedExchange(&g_pending_nav, 0);
     g_sel_count = 0;
+    {
+        char cls[64];
+        page_class(page, cls, sizeof(cls));
+        const bool resume = g_resume_armed && GetTickCount64() - g_resume_tick < 300000ULL && !std::strcmp(cls, "CarSelectBuy");
+        InterlockedExchange(&g_resume_pending, resume ? 1 : 0);
+        g_resume_armed = false;
+        if (resume) logf("back from buying a car: going back to that brand's cars");
+    }
     // The page may have worked its bindings out before this, while the state said "car row" (the last visit's): say it's the menu.
     g_api->page_text_changed(g_mod, "GridCarMenu_Level1", nullptr);
     g_api->page_text_changed(g_mod, "GridCarMenu_SelCount", nullptr);
@@ -219,6 +233,24 @@ void do_sync() {
         if (g_pending_nav != 0 && gcm::layout_active()) {
             const int id = static_cast<int>(InterlockedExchange(&g_pending_nav, 0));
             if (navigate_safe(id)) return;
+        }
+        if (g_resume_pending != 0) {
+            if (gcm::layout_brand_mode() && g_applied_level == 0) {
+                InterlockedExchange(&g_resume_pending, 0);
+                gcm::layout_set_brand(g_resume_gid);
+                const int first = gcm::layout_current_run_first();
+                if (first >= 0) {
+                    const int sel = get_selected_index(list);
+                    long long gid = 0;
+                    bool special  = false;
+                    const int show = sel >= 0 && gcm::layout_run_at(sel, &gid, &special) && gid == g_resume_gid ? sel : first;
+                    g_back_rep = gcm::layout_tile_rep(show);
+                    apply_level(1, show);
+                    return;
+                }
+            } else if (gcm::layout_level() == 1 && !gcm::layout_brand_mode()) {
+                InterlockedExchange(&g_resume_pending, 0);   // no brands in this list: nothing to go back to
+            }
         }
         int idx = get_selected_index(list);
         if (idx < 0) return;
@@ -572,6 +604,16 @@ void back_to_brands() {
     apply_level(0, first);
 }
 
+void page_class_body(void* page, char* out, size_t size) {
+    const std::string cls = gcm::class_name(page);
+    std::snprintf(out, size, "%s", cls.c_str());
+}
+
+void page_class(void* page, char* out, size_t size) {
+    out[0] = 0;
+    __try { page_class_body(page, out, size); } __except (EXCEPTION_EXECUTE_HANDLER) { out[0] = 0; }
+}
+
 void log_command_body(int id, void* element) {
     static int logged = 0;
     const bool nav = (id >= 0x17 && id <= 0x1A) || id == 0x4C || id == 0x4E || id == 0x50 || id == 0x52 || id == 0x3E || id == 0x42;
@@ -602,6 +644,13 @@ bool brand_command(void* element, int id, bool pressed) {
     if (!gcm::layout_brand_mode() || !g_row_grid || !g_brand_grid) return false;
     const int level = g_applied_level;
     bool handled    = false;
+    if (element == g_page_obj && g_cmd_select != 0 && id == g_cmd_select && level == 1) {
+        // A on a car: the game goes to the car's purchase page. When that is left the page is set up again.
+        g_resume_gid   = gcm::layout_brand_gid();
+        g_resume_tick  = GetTickCount64();
+        g_resume_armed = true;
+    }
+    if (element == g_page_obj && g_cmd_back != 0 && id == g_cmd_back && level == 0) g_resume_armed = false;   // leaving the page
     if (element == g_page_obj && (id == 0x13 || id == 0x14)) {
         // LB / RB: the game's previous / next manufacturer is off whenever there are brands. They enter / leave a brand
         // only until A and B are set up (FH1Autoshow.ini); with both set they do nothing.

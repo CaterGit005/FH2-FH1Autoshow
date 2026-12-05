@@ -55,6 +55,7 @@ bool layout_reveal(int index);
 // ---- The brand menu (see layout.cpp) ----
 // 0: the brand menu, 1: a brand's cars in one row (or every car, when the cars aren't sorted by manufacturer).
 int layout_level();
+long long layout_brand_gid();
 bool layout_brand_mode();
 // Another grid takes over at this level (the cars already read are kept).
 void layout_switch(void* grid, int level);

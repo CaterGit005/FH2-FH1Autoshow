@@ -25,6 +25,8 @@ GridCarMenu is a mod for the [FH2 Mod Platform](https://github.com/Trinculo54/fh
   get a tile of their own in the brand row.
 - **Your current car has its own tile.** In My Cars the brand row has a tile with the steering wheel icon for the
   current car, next to its brand's tile. My Cars opens with it selected, and A on it shows the car.
+- **Back from buying.** When you leave a car's purchase screen in the Autoshow you come back to that brand's
+  cars, not to the brand row.
 - **No brands, no menu.** If the list isn't sorted by manufacturer (X to sort), there are no brands to show: you get
   the original page with all the cars in the row, as in the base game. Sorting by manufacturer again brings the menu back.
 
@@ -53,12 +55,12 @@ original's GitHub repository, so the Mod Platform shouldn't ask you to update it
 
 You need Azimuth and the FH2 Mod Platform.
 
-1. Put `GridCarMenu.dll` in `fh2-mods`, in your Azimuth folder (the one with `azimuth.exe`).
+1. Put `FH1Autoshow.dll` in `fh2-mods`, in your Azimuth folder (the one with `azimuth.exe`).
 2. **Remove any other copy of GridCarMenu** (for example the original one) from `fh2-mods`. Two copies would both replace
    the same page and hook the same functions, which can crash the game. The file name doesn't matter; only one should be there.
 3. Start the game and open the Autoshow.
 
-To remove it, delete `fh2-mods\GridCarMenu.dll` (and `fh2-mods\FH1Autoshow.ini` if there is one).
+To remove it, delete `fh2-mods\FH1Autoshow.dll` (and `fh2-mods\FH1Autoshow.ini` if there is one).
 
 ## Settings
 
@@ -115,8 +117,8 @@ A, B and the shoulder buttons. All of it is in `src/layout.cpp` and `src/gridcar
 
 ## Building
 
-Fork the repository, open **Actions > Build > Run workflow**, and download `GridCarMenu.dll` from the finished run
-(the artifact is a zip with `fh2-mods/GridCarMenu.dll`). To build locally you need a clang-based MinGW toolchain
+Fork the repository, open **Actions > Build > Run workflow**, and download `FH1Autoshow.dll` from the finished run
+(the artifact is a zip with `fh2-mods/FH1Autoshow.dll`). To build locally you need a clang-based MinGW toolchain
 (llvm-mingw) and CMake; see `CMakeLists.txt`.
 
 `xaml/A_CarSelect.xaml` is generated from the game's own page:
