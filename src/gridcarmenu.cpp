@@ -154,6 +154,14 @@ void* setup_detour(void* page) {
     InterlockedExchange(&g_force_idx, -1);
     InterlockedExchange(&g_focus_frames, 0);
     gcm::layout_set_grid(g_grid);
+    // Nothing of the last visit is kept: the page is set up again each time (also when you come back from buying a car, or
+    // go from the Autoshow to the garage), and it starts at the menu.
+    g_back_rep = -1;
+    InterlockedExchange(&g_pending_nav, 0);
+    g_sel_count = 0;
+    // The page may have worked its bindings out before this, while the state said "car row" (the last visit's): say it's the menu.
+    g_api->page_text_changed(g_mod, "GridCarMenu_Level1", nullptr);
+    g_api->page_text_changed(g_mod, "GridCarMenu_SelCount", nullptr);
     request_sync();
     return r;
 }

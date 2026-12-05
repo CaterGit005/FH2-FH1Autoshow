@@ -169,11 +169,8 @@ int read_cars(void* grid, std::vector<Car>& cars) {
     cars.assign(static_cast<size_t>(n), Car{});
     for (int i = 0; i < n; ++i) {
         void* rec = recs[static_cast<size_t>(i)];
-        auto hit  = g_cache.find(rec);
-        if (hit != g_cache.end()) {
-            cars[static_cast<size_t>(i)] = hit->second;
-            continue;
-        }
+        // Always read: a record's address can be given to another car when the page makes its list again (after buying
+        // a car, say), so what was read for an address can't be trusted. Reading the make is cheap.
         Car& c = cars[static_cast<size_t>(i)];
         // The page's buttons and the recommended cars come first, so only the first cars are asked about them.
         if (i < 160) {
@@ -190,7 +187,6 @@ int read_cars(void* grid, std::vector<Car>& cars) {
         c.current = cu && *reinterpret_cast<unsigned char*>(static_cast<char*>(cu) + 0x28);
         release(cu);
         c.make = boxed_key(rec, "MakeID", false);
-        g_cache.emplace(rec, c);
     }
     g_recs.swap(recs);
     g_built_rows = g_rows;
