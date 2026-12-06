@@ -179,7 +179,7 @@ int read_cars(void* grid, std::vector<Car>& cars) {
             void* r       = get_property(rec, "IsRecommended");
             c.recommended = r && *reinterpret_cast<unsigned char*>(static_cast<char*>(r) + 0x28);
             release(r);
-            for (const char* f : {"IsBuyCarButton", "IsRentalCarsButton"}) {
+            for (const char* f : {"IsBuyCarButton", "IsRentalCarsButton", "IsAllCarsButton"}) {
                 void* b = get_property(rec, f);
                 c.special |= b && *reinterpret_cast<unsigned char*>(static_cast<char*>(b) + 0x28);
                 release(b);
@@ -263,15 +263,16 @@ void build_layout() {
         std::unordered_map<long long, int> times;   // runs a make has had so far
         for (int i = 0; i < n; ++i) {
             const Car& c = cars[static_cast<size_t>(i)];
-            if (i > 0 && i >= head && c.make == cars[static_cast<size_t>(i - 1)].make && g_runs.back().gid >= 0) {
-                g_runs.back().last = i;
-                continue;
-            }
-            if (i < specials) g_runs.push_back({i, i, -1000 - i, false});
-            else if (i < head) {
-                if (i > specials && g_runs.back().gid == -2) g_runs.back().last = i;
+            if (c.special) {   // one of the page's buttons (also where they aren't the first): a tile of its own
+                g_runs.push_back({i, i, -1000 - i, false});
+            } else if (i < head) {   // the recommended cars
+                if (!g_runs.empty() && g_runs.back().gid == -2) g_runs.back().last = i;
                 else g_runs.push_back({i, i, -2, true});
-            } else g_runs.push_back({i, i, c.make + 1000000000LL * times[c.make]++, false});
+            } else if (i > head && c.make == cars[static_cast<size_t>(i - 1)].make && g_runs.back().gid >= 0) {
+                g_runs.back().last = i;
+            } else {
+                g_runs.push_back({i, i, c.make + 1000000000LL * times[c.make]++, false});
+            }
         }
         brands = g_runs.size() >= 2;
     }
@@ -479,24 +480,11 @@ bool realized_range(void* panel, int* first, int* last) {
         thi = g_runs[static_cast<size_t>(std::min(runs - 1, shi + ahead_brands))].last;
     }
     int lo, hi;
-    const bool jump = g_lo < 0 || g_hi < vlo - 1 || g_lo > vhi + 1;
-    if (jump) {
+    if (g_lo < 0 || g_hi < vlo - 1 || g_lo > vhi + 1) {
         lo = vlo, hi = vhi;   // a jump past what's made: only what's on screen now
     } else {
         lo = std::max(tlo, std::min(g_lo, vlo));
         hi = std::min(thi, std::max(g_hi, vhi));
-    }
-    if (g_brand_mode && g_level == 0) {
-        // The brand menu has an empty tile for every car of a brand on its slot, and a big brand (50 cars) made at once
-        // stops the game for half a second. A few tiles per pass instead (the tick asks for the next pass).
-        constexpr int kStepItems = 4;
-        if (jump) {
-            hi = std::min(hi, vlo + kStepItems);
-        } else {
-            hi = std::min(hi, std::max(g_hi, vlo) + kStepItems);
-            lo = std::max(lo, std::min(g_lo, vhi) - kStepItems);
-        }
-        if (lo > hi) lo = hi;
     }
     // One more tile ahead, on the side that has fewer.
     if (hi < thi && (lo <= tlo || hi - vhi <= vlo - lo)) ++hi;

@@ -89,6 +89,9 @@
                         <local:FZTextBlock Grid.Row="1" Text="{local:Loc CarFlow.IDS_RentalCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
                                            Color="{StaticResource A_Color_Header_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
                                            Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                        <local:FZTextBlock Grid.Row="1" Text="{local:Loc CarFlow.IDS_AllCars}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                           Color="{StaticResource A_Color_Header_Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0,12,4"
+                                           Visibility="{Binding IsAllCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
                                     </Grid>
 
                                     <Border x:Name="FocusHighlight" Opacity="0" BorderThickness="5" IsHitTestVisible="False">
@@ -185,6 +188,9 @@
                         <local:FZTextBlock Grid.Row="0" Text="{local:Loc CarFlow.IDS_RentalCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
                                            Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" Margin="12,0,12,8" VerticalAlignment="Bottom"
                                            Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                        <local:FZTextBlock Grid.Row="0" Text="{local:Loc CarFlow.IDS_AllCars}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" Margin="12,0,12,8" VerticalAlignment="Bottom"
+                                           Visibility="{Binding IsAllCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
                                     </Grid>
 
                                     <Border x:Name="FocusHighlight" Opacity="0" BorderThickness="0,0,0,8" IsHitTestVisible="False">
