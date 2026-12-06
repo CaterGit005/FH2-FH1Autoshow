@@ -498,10 +498,22 @@ bool realized_range(void* panel, int* first, int* last) {
 
 void range_detour(void* panel, int* first, int* last) {
     o_range(panel, first, last);
-    if (is_our_panel(panel) && realized_range(panel, first, last)) {
-        g_panel = panel;
-        check_scrolled(panel);
-        if (g_more && g_poke) g_poke();
+    if (is_our_panel(panel)) {
+        // For the log: the first ranges the panel is asked to make after a layout, to see what is made when (the menu's first tiles)
+        static int logged_serial = -1, logged = 0;
+        if (logged_serial != g_build_serial) logged_serial = g_build_serial, logged = 0;
+        const int game_first = *first, game_last = *last;
+        const bool ours      = realized_range(panel, first, last);
+        if (g_log && logged < 6 && (ours || !g_active)) {
+            ++logged;
+            g_log("range (level %d, layout %s): game %d..%d, made %d..%d, %d cars", g_level, g_active ? "on" : "off", game_first,
+                  game_last, *first, *last, g_count);
+        }
+        if (ours) {
+            g_panel = panel;
+            check_scrolled(panel);
+            if (g_more && g_poke) g_poke();
+        }
     }
 }
 
@@ -632,6 +644,13 @@ void layout_switch(void* grid, int level) {
 }
 
 int layout_level() { return g_level; }
+void layout_realized(int* lo, int* hi) {
+    *lo = g_lo;
+    *hi = g_hi;
+}
+void* layout_record_at(int index) {
+    return index >= 0 && index < static_cast<int>(g_recs.size()) ? g_recs[static_cast<size_t>(index)] : nullptr;
+}
 int layout_build_serial() { return g_build_serial; }
 long long layout_brand_gid() { return g_brand_gid; }
 bool layout_brand_mode() { return g_brand_mode; }

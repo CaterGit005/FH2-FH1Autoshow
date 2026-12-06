@@ -55,6 +55,9 @@ bool layout_reveal(int index);
 // ---- The brand menu (see layout.cpp) ----
 // 0: the brand menu, 1: a brand's cars in one row (or every car, when the cars aren't sorted by manufacturer).
 int layout_level();
+// The tiles made now (item indexes), and the record of an item: the texts of those tiles are worked out again after a new layout.
+void layout_realized(int* lo, int* hi);
+void* layout_record_at(int index);
 int layout_build_serial();
 long long layout_brand_gid();
 bool layout_brand_mode();

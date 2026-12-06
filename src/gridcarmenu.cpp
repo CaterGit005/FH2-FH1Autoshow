@@ -108,6 +108,7 @@ int g_sel_count = 0;            // the cars of the selected brand (the page text
 int g_applied_level = 0;        // the level the page shows now (the page text GridCarMenu_Level1)
 int g_cmd_select = 18;          // FH1Autoshow.ini: the command id of A (enter a brand): 0x12 (platform.log of the car page); 0 turns it off
 int g_cmd_back   = 45;          // ... of B (back to the brands): 0x2D (the id B has on the game's popups); 0 turns it off
+int g_refresh_tiles = 1;        // FH1Autoshow.ini RefreshTiles: tell the tiles made before a new layout that their texts changed (0 turns it off)
 int g_log_cmds   = 1;           // FH1Autoshow.ini LogCommands: write the command ids pressed to platform.log
 volatile LONG g_force_idx    = -1;   // after a change of level: the car to focus in the new grid
 volatile LONG g_focus_frames = 0;    // frames left to keep asking for that
@@ -240,6 +241,15 @@ void do_sync() {
             seen_serial = gcm::layout_build_serial();
             for (const char* name : {"GridCarMenu_Hide", "GridCarMenu_Brand", "GridCarMenu_Rec", "GridCarMenu_Cur"})
                 g_api->page_text_changed(g_mod, name, nullptr);
+            // The texts of a tile belong to its car's record: the tiles made before this layout (the list had another
+            // order, say) get them again, one by one.
+            int lo = -1, hi = -1;
+            gcm::layout_realized(&lo, &hi);
+            if (g_refresh_tiles && lo >= 0)
+                for (int i = lo; i <= hi && i < lo + 300; ++i)
+                    if (void* rec = gcm::layout_record_at(i))
+                        for (const char* name : {"GridCarMenu_Hide", "GridCarMenu_Brand", "GridCarMenu_Rec", "GridCarMenu_Cur"})
+                            g_api->page_text_changed(g_mod, name, rec);
         }
         if (g_resume_pending != 0) {
             if (gcm::layout_brand_mode() && g_applied_level == 0) {
@@ -552,6 +562,14 @@ void text_hide(void*, void* rec, char* out, size_t size) {
 void kind_text(void* rec, int want, char* out, size_t size) {
     int n = 0, kind = -1;
     const bool rep = rec && gcm::layout_rep_info(rec, &n, &kind);
+    // For the log: the first texts asked for after each layout (is the tile a rep, of what kind, when the page asks)
+    static int logged_serial = -1, logged = 0;
+    if (logged_serial != gcm::layout_build_serial()) logged_serial = gcm::layout_build_serial(), logged = 0;
+    if (g_log_cmds && want == 0 && logged < 14) {
+        ++logged;
+        logf("tile text for %p: %s, kind %d, cars %d (layout %d, brands %d)", rec, rep ? "rep" : "not a rep", kind, n, gcm::layout_build_serial(),
+             gcm::layout_brand_mode() ? 1 : 0);
+    }
     std::snprintf(out, size, "%s", rep && kind == want ? "1" : "");
 }
 void text_brand(void*, void* rec, char* out, size_t size) { kind_text(rec, 0, out, size); }
@@ -725,6 +743,7 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
         pick_language();
         g_cmd_select = static_cast<int>(GetPrivateProfileIntW(L"FH1Autoshow", L"CmdSelect", 18, g_ini.c_str()));
         g_cmd_back   = static_cast<int>(GetPrivateProfileIntW(L"FH1Autoshow", L"CmdBack", 45, g_ini.c_str()));
+        g_refresh_tiles = static_cast<int>(GetPrivateProfileIntW(L"FH1Autoshow", L"RefreshTiles", 1, g_ini.c_str()));
         g_log_cmds   = static_cast<int>(GetPrivateProfileIntW(L"FH1Autoshow", L"LogCommands", 1, g_ini.c_str()));
         if (api->api_version >= 7)
             if (HANDLE t = CreateThread(nullptr, 0, hook_thread, nullptr, 0, nullptr)) CloseHandle(t);
