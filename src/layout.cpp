@@ -43,6 +43,7 @@ void* g_grid = nullptr;
 bool g_dirty = true;
 int g_count  = -1;
 int g_rows   = 1;   // both grids (the brand menu, the car row) are one row; what the panel measures replaces it
+int g_ensure_fails = 0;           // layout_ensure_built: builds in a row that couldn't read the cars
 std::vector<int> g_slot;          // item index -> layout slot
 std::vector<int> g_item_at_slot;  // slot -> item index, or -1 for padding
 int g_total_slots = 0;
@@ -610,6 +611,7 @@ bool layout_scroll_to_column_of(int index) {
 }
 
 void layout_set_grid(void* grid) {
+    g_ensure_fails = 0;
     g_lo = g_hi = -1;
     g_more = false;
     g_panel = nullptr;
@@ -635,6 +637,7 @@ void layout_set_grid(void* grid) {
 // Another grid takes over (the brand menu or the car row, they show the same cars): what was made for the
 // old one is dropped, the cars already read are kept.
 void layout_switch(void* grid, int level) {
+    g_ensure_fails = 0;
     g_rows = 1;
     g_lo = g_hi = -1;
     g_more = false;
@@ -736,6 +739,20 @@ bool layout_rep_info(void* rec, int* count, int* kind) {
 bool layout_hides(void* rec) { return g_brand_mode && g_rep_info.find(rec) == g_rep_info.end(); }
 
 void layout_invalidate() { g_dirty = true; }
+
+void layout_ensure_built() {
+    if (!g_dirty || !g_grid) {
+        g_ensure_fails = 0;
+        return;
+    }
+    if (g_ensure_fails >= 3) return;   // the list isn't there yet: leave it to the panel instead of trying for every tile
+    __try {
+        build_layout();
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        g_dirty = true;
+    }
+    g_ensure_fails = g_dirty ? g_ensure_fails + 1 : 0;   // a failed build leaves g_dirty set
+}
 
 bool layout_active() { return g_active; }
 

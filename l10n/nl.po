@@ -70,3 +70,11 @@ msgstr "TOEVOEGEN AAN FAVORIETEN"
 msgctxt "menu.RemoveFavorite"
 msgid "REMOVE FROM FAVORITES"
 msgstr "VERWIJDEREN UIT FAVORIETEN"
+
+msgctxt "label.Available"
+msgid "{count} AVAILABLE"
+msgstr "{count} BESCHIKBAAR"
+
+msgctxt "label.AvailableOne"
+msgid "{count} AVAILABLE"
+msgstr "{count} BESCHIKBAAR"

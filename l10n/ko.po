@@ -70,3 +70,11 @@ msgstr "즐겨찾기에 추가"
 msgctxt "menu.RemoveFavorite"
 msgid "REMOVE FROM FAVORITES"
 msgstr "즐겨찾기에서 제거"
+
+msgctxt "label.Available"
+msgid "{count} AVAILABLE"
+msgstr "이용 가능: {count}"
+
+msgctxt "label.AvailableOne"
+msgid "{count} AVAILABLE"
+msgstr "이용 가능: {count}"

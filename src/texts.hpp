@@ -22,4 +22,8 @@ std::wstring text(Text t);
 // A decade's tab: "1990s".
 std::wstring decade_text(long long year);
 
+// The label under the brand menu, "12 AVAILABLE", in the game's language (UTF-8): from l10n/*.po, English where there is no
+// translation or on a platform older than 2.9.0.
+std::string available_text(int count);
+
 } // namespace gcm

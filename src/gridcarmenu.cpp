@@ -10,6 +10,7 @@
 #include "fh2mod.h"
 #include "gamecore.hpp"
 #include "layout.hpp"
+#include "texts.hpp"
 
 #include <windows.h>
 
@@ -323,6 +324,9 @@ uint64_t selchg_detour(void* self) {
 }
 
 uint64_t itemschg_detour(void* self, void* a, void* b) {
+    // The game makes the grid's first tiles inside this call, and their texts (logo, star, hidden) come from the layout: it has
+    // to be stale (so the first text asked for works it out again) before they are made, not after.
+    if (self && self == g_grid) gcm::layout_invalidate();
     const uint64_t r = g_itemschg_orig(self, a, b);
     if (self && self == g_grid) {
         gcm::layout_invalidate();
@@ -491,8 +495,9 @@ void long_name(void*, void* rec, char* out, size_t size) {
 }
 
 // ---- The brand menu -------------------------------------------------------------------------------------------
-// The label under the menu, "12 AVAILABLE", for the brand that is selected. The game has no text for it, so there is
-// a table here: the language is the one of Windows (the game follows it), or FH1Autoshow.ini: Language=es (a two-letter code).
+// The label under the menu, "12 AVAILABLE", for the brand that is selected. The game has no text for it. It is the mod's
+// own text (texts.cpp, l10n/*.po), in the game's language as the platform knows it (it follows the game's own, not the one of
+// Windows). The table below is only used when FH1Autoshow.ini says Language=es (a two-letter code): that forces a language.
 struct LangText {
     const char* code;
     const char* many;   // "%d" is the number of cars
@@ -521,20 +526,26 @@ const LangText kLangTexts[] = {
 };
 char g_lang[8] = "";   // the two-letter code in use
 
+// Only the INI's Language (a forced language): empty means "the game's own", which is not read here.
 void pick_language() {
     wchar_t buf[96] = {};
     GetPrivateProfileStringW(L"FH1Autoshow", L"Language", L"", buf, 90, g_ini.c_str());
-    if (!buf[0]) GetUserDefaultLocaleName(buf, 90);   // "es-ES", "pt-BR", "zh-CN"
     int n = 0;
-    while (n < 2 && buf[n] >= L'A' && buf[n] <= L'z') {
+    while (n < 2 && ((buf[n] >= L'A' && buf[n] <= L'Z') || (buf[n] >= L'a' && buf[n] <= L'z'))) {   // "auto" is not a code
         g_lang[n] = static_cast<char>(buf[n] | 0x20);   // lower case
         ++n;
     }
     g_lang[n] = 0;
+    if (n == 2 && buf[2] >= L'a' && buf[2] <= L'z') g_lang[0] = 0;   // three letters or more ("auto"): not a code
     if (!std::strcmp(g_lang, "no") || !std::strcmp(g_lang, "nn")) std::snprintf(g_lang, sizeof(g_lang), "nb");
 }
 
 void format_available(int count, char* out, size_t size) {
+    if (!g_lang[0]) {   // the game's language, from the platform, each time (it can still be changing while the game starts)
+        const std::string t = gcm::available_text(count);
+        std::snprintf(out, size, "%s", t.c_str());
+        return;
+    }
     const LangText* use = &kLangTexts[0];
     for (const LangText& t : kLangTexts)
         if (!std::strcmp(t.code, g_lang)) use = &t;
@@ -545,11 +556,13 @@ void format_available(int count, char* out, size_t size) {
 // GridCarMenu_Count ("12 CARS" on the first car of a brand), GridCarMenu_Rec ("1" on the recommended run's), and
 // GridCarMenu_Level1 ("1" while the car row is on screen, "" for the menu).
 void text_hide(void*, void* rec, char* out, size_t size) {
+    gcm::layout_ensure_built();   // the first tiles the game makes ask before the layout panel does
     std::snprintf(out, size, "%s", rec && gcm::layout_hides(rec) ? "1" : "");
 }
 
 // kind of the tile that has this record (see layout.hpp): "1" if it is that kind, "" if not.
 void kind_text(void* rec, int want, char* out, size_t size) {
+    gcm::layout_ensure_built();   // see text_hide
     int n = 0, kind = -1;
     const bool rep = rec && gcm::layout_rep_info(rec, &n, &kind);
     // For the log: the first texts asked for after each layout (is the tile a rep, of what kind, when the page asks)
@@ -698,13 +711,14 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     FH2ModInfo info{};
     info.size             = sizeof info;
     info.name             = "FH1Autoshow";
-    info.version          = "1.0.2";
+    info.version          = "1.0.3";
     info.github_repo      = "";   // not the original GridCarMenu's repository: its releases are not this mod's updates
     info.platform_version = FH2MOD_PLATFORM_VERSION;
     info.check_updates    = 0;
     info.description      = "Shows the brands first in the Autoshow and My Cars, then the game's own car page with that brand's cars.";
     g_mod                 = api->register_mod(&info);
     if (!g_mod) return 1;
+    gcm::texts_init(api, g_mod);   // the mod's text in the game's language (platform 2.9.0 or later; English before)
 
     g_ini = std::wstring(api->azimuth_dir) + L"/fh2-mods/FH1Autoshow.ini";
     const bool enabled = read_enabled();

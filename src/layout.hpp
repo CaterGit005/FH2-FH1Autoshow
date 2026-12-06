@@ -20,6 +20,10 @@ void layout_set_grid(void* grid);
 // The grid's items changed (a new sort or filter): the groups are worked out again at its next layout.
 void layout_invalidate();
 
+// Works the groups out now if they are stale, without waiting for the panel to ask (UI thread). The first tiles of a page ask for
+// their texts before the panel does; with no layout they would get the texts of "no brands" and keep them.
+void layout_ensure_built();
+
 // For keyboard navigation: the item at `index` moved by one column (dcol = -1/+1) or one row (drow), in the
 // grouped layout. Returns the new item index, or -1 if there's none there.
 int layout_neighbour(int index, int dcol, int drow);

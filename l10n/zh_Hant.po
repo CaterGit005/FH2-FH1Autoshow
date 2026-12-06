@@ -70,3 +70,11 @@ msgstr "新增為最愛項目"
 msgctxt "menu.RemoveFavorite"
 msgid "REMOVE FROM FAVORITES"
 msgstr "從「我的最愛」中移除"
+
+msgctxt "label.Available"
+msgid "{count} AVAILABLE"
+msgstr "可用: {count}"
+
+msgctxt "label.AvailableOne"
+msgid "{count} AVAILABLE"
+msgstr "可用: {count}"

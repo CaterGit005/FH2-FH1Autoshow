@@ -23,7 +23,7 @@ Features
   order (A-Z), and the logos keep their proportions.
 - Cars available: the number of cars of the selected brand is shown under the
   row on the right (for example "12 AVAILABLE"), white on the same translucent
-  background. It follows your Windows language (see Languages).
+  background. It follows the game's language (see Languages).
 - The original car page: choosing a brand opens the game's own page (the logo,
   the car in big, its class, drivetrain and stats). Below it is a row of white
   tiles, like the game's carousel, with only the cars of that brand.
@@ -60,7 +60,7 @@ in the original GridCarMenu.
 
 Updates
 -------
-In the Mods menu it is called FH1Autoshow, version 1.0.2. This edition is not tied to the original GridCarMenu: it doesn't check for updates and doesn't
+In the Mods menu it is called FH1Autoshow, version 1.0.3. This edition is not tied to the original GridCarMenu: it doesn't check for updates and doesn't
 use the original's GitHub repository, so the Mod Platform shouldn't ask you to update it.
 
 
@@ -99,8 +99,8 @@ off (it takes effect after a restart). The rest is in fh2-mods\FH1Autoshow.ini:
                         LB then goes back to the brands.
     LogCommands  1      1 writes the id of each button pressed on the car page
                         to platform.log. Useful if A or B don't work.
-    Language     auto   A two-letter code (es, fr, ...) for the "available"
-                        label, if the game's language isn't Windows' one.
+    Language     auto   Empty: the "available" label follows the game's
+                        language. A two-letter code (es, fr, ...) forces it.
 
 If A or B don't work
 --------------------
@@ -118,11 +118,12 @@ Languages
 ---------
 Brand names and the game's own labels (Recommended, Buy car, Rental cars, ...)
 come from the game, so they follow its language. The AVAILABLE label is the
-mod's own text, with translations for: English, Spanish, French, German,
-Italian, Portuguese, Dutch, Swedish, Danish, Norwegian, Finnish, Polish, Czech,
-Hungarian, Turkish, Russian, Japanese, Korean and Chinese. Anything else shows
-English. The translations haven't been checked by native speakers; corrections
-are welcome.
+mod's own text, in the game's language as the platform reports it (not
+Windows'): English, Spanish (Spain, Mexico), French, German, Italian,
+Portuguese (Brazil), Dutch, Polish, Russian, Japanese, Korean and Traditional
+Chinese. Anything else shows English, unless Language= in the INI forces a
+two-letter code. The translations haven't been checked by native speakers;
+corrections are welcome.
 
 
 How it works

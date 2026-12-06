@@ -62,4 +62,18 @@ std::wstring decade_text(long long year) {
     return t;
 }
 
+// L10N(max=24): under the brand menu: how many cars the selected brand has, in capitals; {count} is the number (2 or more)
+// L10N(max=24): the same for a brand with 1 car
+std::string available_text(int count) {
+    const char* t = "{count} AVAILABLE";
+    if (g_api) {
+        if (count == 1) t = FH2_TR(g_api, g_mod, "label.AvailableOne", "{count} AVAILABLE");
+        else t = FH2_TR(g_api, g_mod, "label.Available", "{count} AVAILABLE");
+    }
+    std::string s = t && *t ? t : "{count} AVAILABLE";
+    const size_t at = s.find("{count}");
+    if (at != std::string::npos) s.replace(at, 7, std::to_string(count));
+    return s;
+}
+
 } // namespace gcm

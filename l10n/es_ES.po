@@ -70,3 +70,11 @@ msgstr "AÑADIR COMO FAVORITO"
 msgctxt "menu.RemoveFavorite"
 msgid "REMOVE FROM FAVORITES"
 msgstr "QUITAR DE FAVORITOS"
+
+msgctxt "label.Available"
+msgid "{count} AVAILABLE"
+msgstr "{count} DISPONIBLES"
+
+msgctxt "label.AvailableOne"
+msgid "{count} AVAILABLE"
+msgstr "{count} DISPONIBLE"

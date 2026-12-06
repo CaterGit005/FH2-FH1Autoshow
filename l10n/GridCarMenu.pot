@@ -119,3 +119,17 @@ msgstr ""
 msgctxt "tab.Decade"
 msgid "{decade}s"
 msgstr ""
+
+#. under the brand menu: how many cars the selected brand has, in capitals; {count} is the number (2 or more)
+#: src/texts.cpp
+#, max-length:24
+msgctxt "label.Available"
+msgid "{count} AVAILABLE"
+msgstr ""
+
+#. the same for a brand with 1 car
+#: src/texts.cpp
+#, max-length:24
+msgctxt "label.AvailableOne"
+msgid "{count} AVAILABLE"
+msgstr ""

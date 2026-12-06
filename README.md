@@ -15,7 +15,7 @@ GridCarMenu is a mod for the [FH2 Mod Platform](https://github.com/Trinculo54/fh
 - **Manufacturer select.** A single row of brand tiles: the logo on a dark, translucent background, scrolling sideways.
   Brands come in the game's own order (A–Z), and the logos keep their proportions.
 - **Cars available.** The number of cars of the selected brand is shown under the row on the right
-  (for example `12 AVAILABLE`), white on the same translucent background. It follows your Windows language
+  (for example `12 AVAILABLE`), white on the same translucent background. It follows the game's language
   (see [Languages](#languages)).
 - **The original car page.** Choosing a brand opens the game's own page: the logo, the car in big, its class, drivetrain
   and stats. Below it is a row of white tiles, like the game's carousel, with **only the cars of that brand**.
@@ -48,7 +48,7 @@ The game's own stats toggle on D-pad up / down is moved to the right stick, as i
 
 ## Updates
 
-In the Mods menu it is called **FH1Autoshow**, version 1.0.2. This edition is not tied to the original GridCarMenu: it doesn't check for updates and doesn't use the
+In the Mods menu it is called **FH1Autoshow**, version 1.0.3. This edition is not tied to the original GridCarMenu: it doesn't check for updates and doesn't use the
 original's GitHub repository, so the Mod Platform shouldn't ask you to update it.
 
 ## Installing
@@ -82,7 +82,7 @@ Language=
 | `CmdSelect` | `18` | The game's command id for **A** (0x12). `0` turns A off, and LB / RB then enter a brand instead. |
 | `CmdBack` | `45` | The game's command id for **B** (0x2D). `0` turns B off, and LB then goes back to the brands. |
 | `LogCommands` | `1` | `1` writes the id of each button pressed on the car page to `platform.log`. Useful if A or B don't work. |
-| `Language` | auto | A two-letter code (`es`, `fr`, ...) for the "available" label, if the game's language isn't Windows' one. |
+| `Language` | auto | Empty: the "available" label follows the game's language. A two-letter code (`es`, `fr`, ...) forces the label's language. |
 
 ### If A or B don't work
 
@@ -99,9 +99,11 @@ The number in brackets is the one for `CmdSelect` / `CmdBack`. (Only commands th
 ## Languages
 
 Brand names and the game's own labels (Recommended, Buy car, Rental cars, ...) come from the game, so they follow its
-language. The `AVAILABLE` label is the mod's own text, with translations for: English, Spanish, French, German, Italian,
-Portuguese, Dutch, Swedish, Danish, Norwegian, Finnish, Polish, Czech, Hungarian, Turkish, Russian, Japanese, Korean and
-Chinese. Anything else shows English. The translations haven't been checked by native speakers; corrections are welcome.
+language. The `AVAILABLE` label is the mod's own text (`l10n/*.po`), in the game's language as the platform reports it (not
+Windows'): English, Spanish (Spain and Mexico), French, German, Italian, Portuguese (Brazil), Dutch, Polish, Russian,
+Japanese, Korean and Traditional Chinese. Anything else shows English, unless `Language=` in the INI forces one of the
+older two-letter translations (also Swedish, Danish, Norwegian, Finnish, Czech, Hungarian, Turkish and Simplified Chinese).
+The translations haven't been checked by native speakers; corrections are welcome.
 
 ## How it works
 

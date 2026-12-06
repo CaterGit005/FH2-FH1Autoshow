@@ -70,3 +70,11 @@ msgstr "ALS FAVORIT HINZUFÜGEN"
 msgctxt "menu.RemoveFavorite"
 msgid "REMOVE FROM FAVORITES"
 msgstr "AUS DEN FAVORITEN ENTFERNEN"
+
+msgctxt "label.Available"
+msgid "{count} AVAILABLE"
+msgstr "{count} VERFÜGBAR"
+
+msgctxt "label.AvailableOne"
+msgid "{count} AVAILABLE"
+msgstr "{count} VERFÜGBAR"
