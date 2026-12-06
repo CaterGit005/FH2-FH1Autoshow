@@ -711,7 +711,7 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     FH2ModInfo info{};
     info.size             = sizeof info;
     info.name             = "FH1Autoshow";
-    info.version          = "1.0.3";
+    info.version          = "1.0.4";
     info.github_repo      = "";   // not the original GridCarMenu's repository: its releases are not this mod's updates
     info.platform_version = FH2MOD_PLATFORM_VERSION;
     info.check_updates    = 0;

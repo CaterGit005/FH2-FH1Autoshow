@@ -44,6 +44,13 @@ bool g_dirty = true;
 int g_count  = -1;
 int g_rows   = 1;   // both grids (the brand menu, the car row) are one row; what the panel measures replaces it
 int g_ensure_fails = 0;           // layout_ensure_built: builds in a row that couldn't read the cars
+int g_ensure_logged = 0;          // ... and the times it was logged for this page
+// The game makes the first tiles of a page (its first range, "game 0..7" in the log) before the layout exists, and they keep the
+// texts of "no brands" (no logo, no star): the Recommended tile and the first brand's show empty. Once the layout is known those
+// tiles are dropped once, and the next measure makes them again with their texts (scrolling away and back does the same).
+bool g_fresh_page    = false;     // the page was set up and the layout hasn't been built for it yet
+bool g_recreate      = false;     // the layout was built: drop the tiles made before it, once
+int g_first_game_last = -1;       // the last item of the game's first range for this page
 std::vector<int> g_slot;          // item index -> layout slot
 std::vector<int> g_item_at_slot;  // slot -> item index, or -1 for padding
 int g_total_slots = 0;
@@ -340,6 +347,10 @@ void build_layout() {
     g_tight.assign(static_cast<size_t>((g_total_slots + g_rows - 1) / g_rows), 0);
     g_active = true;
     ++g_build_serial;
+    if (g_fresh_page && g_level == 0) {
+        g_fresh_page = false;
+        g_recreate   = true;
+    }
     if (g_log && g_level == 0) {
         // the first tiles of the menu: [car index, kind, cars], to see what the first slots are
         char buf[200] = {};
@@ -508,6 +519,7 @@ void range_detour(void* panel, int* first, int* last) {
         static int logged_serial = -1, logged = 0;
         if (logged_serial != g_build_serial) logged_serial = g_build_serial, logged = 0;
         const int game_first = *first, game_last = *last;
+        if (g_first_game_last < 0) g_first_game_last = game_last;   // (the build above may already have cleared g_fresh_page)
         const bool ours      = realized_range(panel, first, last);
         if (g_log && logged < 6 && (ours || !g_active)) {
             ++logged;
@@ -527,7 +539,20 @@ void range_detour(void* panel, int* first, int* last) {
 // range as the realized one instead.
 void keep_detour(void* panel, int* first, int* last) {
     o_keep(panel, first, last);
-    if (is_our_panel(panel) && g_active && g_lo >= 0) *first = g_lo, *last = g_hi;
+    if (is_our_panel(panel) && g_active && g_lo >= 0) {
+        *first = g_lo, *last = g_hi;
+        if (g_recreate) {
+            g_recreate     = false;
+            const int from = (g_first_game_last >= 0 ? g_first_game_last : 7) + 1;
+            if (*first < from && from <= *last) {
+                *first = from;   // the tiles before it are dropped by this cleanup...
+                g_more = true;   // ... and made again at the next pass, now that their texts are known
+                if (g_poke) g_poke();
+                if (g_on_built) g_on_built();   // focus and texts again, once they are back
+                if (g_log) g_log("the tiles made before the layout (items 0..%d) are made again", from - 1);
+            }
+        }
+    }
 }
 
 } // namespace
@@ -612,6 +637,10 @@ bool layout_scroll_to_column_of(int index) {
 
 void layout_set_grid(void* grid) {
     g_ensure_fails = 0;
+    g_ensure_logged = 0;
+    g_fresh_page = true;
+    g_recreate = false;
+    g_first_game_last = -1;
     g_lo = g_hi = -1;
     g_more = false;
     g_panel = nullptr;
@@ -638,6 +667,8 @@ void layout_set_grid(void* grid) {
 // old one is dropped, the cars already read are kept.
 void layout_switch(void* grid, int level) {
     g_ensure_fails = 0;
+    g_fresh_page = false;   // the page has had its layout; only the other grid takes over
+    g_recreate = false;
     g_rows = 1;
     g_lo = g_hi = -1;
     g_more = false;
@@ -741,6 +772,10 @@ bool layout_hides(void* rec) { return g_brand_mode && g_rep_info.find(rec) == g_
 void layout_invalidate() { g_dirty = true; }
 
 void layout_ensure_built() {
+    if (g_log && g_fresh_page && g_ensure_logged < 2) {
+        ++g_ensure_logged;
+        g_log("a tile asked for its text before the layout: grid %p, stale %d, serial %d", g_grid, g_dirty ? 1 : 0, g_build_serial);
+    }
     if (!g_dirty || !g_grid) {
         g_ensure_fails = 0;
         return;
