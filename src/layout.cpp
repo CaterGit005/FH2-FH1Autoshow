@@ -42,7 +42,7 @@ void (*g_on_built)() = nullptr;   // the groups were (re)worked out: the mod ref
 void* g_grid = nullptr;
 bool g_dirty = true;
 int g_count  = -1;
-int g_rows   = 3;
+int g_rows   = 1;   // both grids (the brand menu, the car row) are one row; what the panel measures replaces it
 std::vector<int> g_slot;          // item index -> layout slot
 std::vector<int> g_item_at_slot;  // slot -> item index, or -1 for padding
 int g_total_slots = 0;
@@ -499,6 +499,10 @@ bool realized_range(void* panel, int* first, int* last) {
 void range_detour(void* panel, int* first, int* last) {
     o_range(panel, first, last);
     if (is_our_panel(panel)) {
+        // The layout has to be known before the first tile is made: the texts of a tile (logo, star, empty) come from it,
+        // and the tiles made before it (the first 8, in the log) keep what they got then. This is the first thing the
+        // panel asks for, earlier than its measure.
+        ensure_layout(panel);
         // For the log: the first ranges the panel is asked to make after a layout, to see what is made when (the menu's first tiles)
         static int logged_serial = -1, logged = 0;
         if (logged_serial != g_build_serial) logged_serial = g_build_serial, logged = 0;
@@ -614,6 +618,7 @@ void layout_set_grid(void* grid) {
     g_last_off = -1.0f;
     g_grid   = grid;
     g_arranged_height = 0;
+    g_rows = 1;
     g_dirty  = true;
     g_count  = -1;
     g_active = false;
@@ -630,6 +635,7 @@ void layout_set_grid(void* grid) {
 // Another grid takes over (the brand menu or the car row, they show the same cars): what was made for the
 // old one is dropped, the cars already read are kept.
 void layout_switch(void* grid, int level) {
+    g_rows = 1;
     g_lo = g_hi = -1;
     g_more = false;
     g_panel = nullptr;
@@ -644,13 +650,6 @@ void layout_switch(void* grid, int level) {
 }
 
 int layout_level() { return g_level; }
-void layout_realized(int* lo, int* hi) {
-    *lo = g_lo;
-    *hi = g_hi;
-}
-void* layout_record_at(int index) {
-    return index >= 0 && index < static_cast<int>(g_recs.size()) ? g_recs[static_cast<size_t>(index)] : nullptr;
-}
 int layout_build_serial() { return g_build_serial; }
 long long layout_brand_gid() { return g_brand_gid; }
 bool layout_brand_mode() { return g_brand_mode; }
