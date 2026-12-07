@@ -24,6 +24,10 @@ void layout_invalidate();
 // their texts before the panel does; with no layout they would get the texts of "no brands" and keep them.
 void layout_ensure_built();
 
+// The tiles that are made from now on already have their texts (the layout was built before them): the tiles of the page's
+// first range needn't be made again.
+void layout_tiles_ok();
+
 // For keyboard navigation: the item at `index` moved by one column (dcol = -1/+1) or one row (drow), in the
 // grouped layout. Returns the new item index, or -1 if there's none there.
 int layout_neighbour(int index, int dcol, int drow);

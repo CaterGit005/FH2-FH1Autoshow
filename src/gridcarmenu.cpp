@@ -144,8 +144,47 @@ void* find_name(void* page, const char* name) {
     return found;
 }
 
+// The game makes the page's first tiles INSIDE CarSelect::Setup, before it returns and before the mod knows the page's grids; they
+// ask for their texts (logo, star, hidden) there. So the first text asked for in a Setup finds the grids by name and works the
+// layout out right then (platform.log: "the layout was built inside the page's setup"), and the tiles get their texts as made.
+void* g_setup_page = nullptr;   // the page CarSelect::Setup is running for, or null
+void* g_pre_page   = nullptr;   // the page whose layout was already worked out inside its Setup
+void* g_pre_grid   = nullptr;
+
+void pre_layout() {
+    void* page = g_setup_page;
+    if (!page || g_pre_page == page) return;
+    g_pre_page = page;   // once per Setup, whatever happens
+    __try {
+        void* bg = find_name(page, "BrandGrid");
+        void* rg = find_name(page, "CarRow");
+        if (!bg || !rg) {
+            logf("the page's grids aren't there yet inside its setup; the first tiles are made again later");
+            return;
+        }
+        g_brand_grid = bg;
+        g_row_grid   = rg;
+        g_grid       = bg;   // (what the layout asks for when it is built: request_sync touches this grid)
+        g_pre_grid   = bg;
+        gcm::layout_set_grid(bg);
+        gcm::layout_ensure_built();
+        if (gcm::layout_brand_mode()) {
+            gcm::layout_tiles_ok();
+            logf("the layout was built inside the page's setup, before its first tiles");
+        } else {
+            logf("inside the page's setup the cars weren't there yet; the first tiles are made again later");
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        logf("could not work out the layout inside the page's setup; the first tiles are made again later");
+    }
+}
+
 void* setup_detour(void* page) {
+    g_setup_page = page;
+    g_pre_page   = nullptr;
+    g_pre_grid   = nullptr;
     void* r = g_setup_orig(page);
+    g_setup_page = nullptr;
     g_page_obj = page;
     __try {
         g_list       = *reinterpret_cast<void**>(static_cast<char*>(page) + 0xA08);
@@ -160,7 +199,8 @@ void* setup_detour(void* page) {
     g_applied_level = 0;
     InterlockedExchange(&g_force_idx, -1);
     InterlockedExchange(&g_focus_frames, 0);
-    gcm::layout_set_grid(g_grid);
+    if (!(g_pre_grid && g_pre_grid == g_brand_grid && g_pre_page == page && gcm::layout_brand_mode()))   // else it was set and built in the Setup
+        gcm::layout_set_grid(g_grid);
     // Nothing of the last visit is kept: the page is set up again each time (also when you come back from buying a car, or
     // go from the Autoshow to the garage), and it starts at the menu.
     g_back_rep = -1;
@@ -556,12 +596,14 @@ void format_available(int count, char* out, size_t size) {
 // GridCarMenu_Count ("12 CARS" on the first car of a brand), GridCarMenu_Rec ("1" on the recommended run's), and
 // GridCarMenu_Level1 ("1" while the car row is on screen, "" for the menu).
 void text_hide(void*, void* rec, char* out, size_t size) {
+    pre_layout();
     gcm::layout_ensure_built();   // the first tiles the game makes ask before the layout panel does
     std::snprintf(out, size, "%s", rec && gcm::layout_hides(rec) ? "1" : "");
 }
 
 // kind of the tile that has this record (see layout.hpp): "1" if it is that kind, "" if not.
 void kind_text(void* rec, int want, char* out, size_t size) {
+    pre_layout();
     gcm::layout_ensure_built();   // see text_hide
     int n = 0, kind = -1;
     const bool rep = rec && gcm::layout_rep_info(rec, &n, &kind);
@@ -711,7 +753,7 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
     FH2ModInfo info{};
     info.size             = sizeof info;
     info.name             = "FH1Autoshow";
-    info.version          = "1.0.4";
+    info.version          = "1.0.5";
     info.github_repo      = "";   // not the original GridCarMenu's repository: its releases are not this mod's updates
     info.platform_version = FH2MOD_PLATFORM_VERSION;
     info.check_updates    = 0;

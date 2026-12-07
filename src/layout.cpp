@@ -771,6 +771,11 @@ bool layout_hides(void* rec) { return g_brand_mode && g_rep_info.find(rec) == g_
 
 void layout_invalidate() { g_dirty = true; }
 
+void layout_tiles_ok() {
+    g_fresh_page = false;
+    g_recreate   = false;
+}
+
 void layout_ensure_built() {
     if (g_log && g_fresh_page && g_ensure_logged < 2) {
         ++g_ensure_logged;

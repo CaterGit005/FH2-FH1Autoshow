@@ -48,7 +48,7 @@ The game's own stats toggle on D-pad up / down is moved to the right stick, as i
 
 ## Updates
 
-In the Mods menu it is called **FH1Autoshow**, version 1.0.4. This edition is not tied to the original GridCarMenu: it doesn't check for updates and doesn't use the
+In the Mods menu it is called **FH1Autoshow**, version 1.0.5. This edition is not tied to the original GridCarMenu: it doesn't check for updates and doesn't use the
 original's GitHub repository, so the Mod Platform shouldn't ask you to update it.
 
 ## Installing
