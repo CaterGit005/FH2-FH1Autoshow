@@ -76,4 +76,16 @@ std::string available_text(int count) {
     return s;
 }
 
+std::string available_label(int count) {
+    std::string s = available_text(count);
+    const std::string num = std::to_string(count);
+    const size_t at = s.find(num);
+    if (at != std::string::npos) s.erase(at, num.size());
+    // what is left: "AVAILABLE", " AVAILABLE", "AVAILABLE: " (the number was after it) ...
+    while (!s.empty() && (s.back() == ' ' || s.back() == ':')) s.pop_back();
+    size_t start = 0;
+    while (start < s.size() && (s[start] == ' ' || s[start] == ':')) ++start;
+    return s.substr(start);
+}
+
 } // namespace gcm

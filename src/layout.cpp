@@ -5,6 +5,7 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <cstdarg>
@@ -599,7 +600,11 @@ bool layout_reveal(int index) {
         const int col = g_slot[static_cast<size_t>(index)] / g_rows;
         const float x = col_x(col, cw);
         float to      = off;
-        if (x < off - 0.5f) {
+        if (g_brand_mode && g_level == 0) {
+            // The manufacturer select keeps the selected brand on the first slot of its strip, and the strip moves under it.
+            if (std::fabs(x - off) <= 0.5f) return false;
+            to = x;
+        } else if (x < off - 0.5f) {
             to = x;   // left: its column becomes the first one
         } else if (x + cw > off + g_clear + 0.5f) {
             // right: the first column whose start leaves this one inside the clear area

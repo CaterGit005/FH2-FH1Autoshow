@@ -26,4 +26,7 @@ std::wstring decade_text(long long year);
 // translation or on a platform older than 2.9.0.
 std::string available_text(int count);
 
+// The same text without the number, "AVAILABLE": for the header of the manufacturer select, where the number has a box of its own.
+std::string available_label(int count);
+
 } // namespace gcm

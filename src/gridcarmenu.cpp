@@ -121,6 +121,7 @@ volatile LONG g_resume_pending = 0;  // the page has been set up again after tha
 volatile LONG g_pending_nav  = 0;    // a D-pad press that came before the new grid was ready: done when it is
 
 void request_sync();
+void selcount_changed();
 void apply_level(int level, int force_index);
 bool brand_command(void* element, int id, bool pressed);
 bool navigate_safe(int id);
@@ -216,7 +217,7 @@ void* setup_detour(void* page) {
     }
     // The page may have worked its bindings out before this, while the state said "car row" (the last visit's): say it's the menu.
     g_api->page_text_changed(g_mod, "GridCarMenu_Level1", nullptr);
-    g_api->page_text_changed(g_mod, "GridCarMenu_SelCount", nullptr);
+    selcount_changed();
     request_sync();
     return r;
 }
@@ -306,7 +307,7 @@ void do_sync() {
             const int n = g_applied_level == 0 ? gcm::layout_run_count_at(idx) : 0;
             if (n != g_sel_count) {
                 g_sel_count = n;
-                g_api->page_text_changed(g_mod, "GridCarMenu_SelCount", nullptr);
+                selcount_changed();
             }
         }
         if (g_focus_frames > 0 && g_force_idx >= 0) idx = g_force_idx;                         // just changed level
@@ -626,6 +627,23 @@ void text_selcount(void*, void*, char* out, size_t size) {
     else out[0] = 0;
 }
 
+// The manufacturer select's header has the number in a box and the word beside it.
+void text_selnum(void*, void*, char* out, size_t size) {
+    if (g_sel_count > 0) std::snprintf(out, size, "%d", g_sel_count);
+    else out[0] = 0;
+}
+
+void text_sellabel(void*, void*, char* out, size_t size) {
+    if (g_sel_count > 0) std::snprintf(out, size, "%s", gcm::available_label(g_sel_count).c_str());
+    else out[0] = 0;
+}
+
+void selcount_changed() {
+    g_api->page_text_changed(g_mod, "GridCarMenu_SelCount", nullptr);
+    g_api->page_text_changed(g_mod, "GridCarMenu_SelNum", nullptr);
+    g_api->page_text_changed(g_mod, "GridCarMenu_SelLabel", nullptr);
+}
+
 void text_level1(void*, void*, char* out, size_t size) {
     std::snprintf(out, size, "%s", g_applied_level == 1 ? "1" : "");
 }
@@ -785,6 +803,8 @@ FH2MOD_EXPORT int fh2mod_init(const FH2ModApi* api) {
             api->add_page_text(g_mod, "GridCarMenu_Rec", &text_rec, nullptr);
             api->add_page_text(g_mod, "GridCarMenu_Level1", &text_level1, nullptr);
             api->add_page_text(g_mod, "GridCarMenu_SelCount", &text_selcount, nullptr);
+            api->add_page_text(g_mod, "GridCarMenu_SelNum", &text_selnum, nullptr);
+            api->add_page_text(g_mod, "GridCarMenu_SelLabel", &text_sellabel, nullptr);
         }
         pick_language();
         g_cmd_select = static_cast<int>(GetPrivateProfileIntW(L"FH1Autoshow", L"CmdSelect", 18, g_ini.c_str()));

@@ -1,5 +1,5 @@
 <!-- The game's own ItemsSelector keeps the input and the selection; it is invisible and takes no room.
-                             Both grids (the brand menu and the car row) show its cars and follow its selection. -->
+                             The lists of the brand menu and of the car row show its cars and follow its selection. -->
                         <Grid>
                             <local:ItemsSelector x:Name="List"
                                                  Style="{StaticResource A_Style_Carousel6ItemList}"
@@ -8,25 +8,6 @@
                                                  VerticalAlignment="Top"
                                                  Margin="0,0,0,-100"
                                                  Width="100" Height="100" HorizontalAlignment="Left" Opacity="0" Focusable="False" IsTabStop="False" />
-                            <!-- Level 0: the brands -->
-                            <Grid Margin="0,480,0,0" Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis_Inverse}}">
-                                <local:CommonListBox x:Name="BrandGrid"
-                                                     Style="{StaticResource GCM_Style_BrandGridList}"
-                                                     ItemsSource="{Binding Items, ElementName=List}"
-                                                     SelectedIndex="{Binding SelectedIndex, ElementName=List, Mode=TwoWay}"
-                                                     VerticalAlignment="Top"
-                                                     Height="240" />
-                                <!-- The number of cars of the selected brand -->
-                                <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,246,40,0"
-                                      Visibility="{Binding FH2Mod_Text_GridCarMenu_SelCount, Converter={StaticResource GCM_StringVis}}">
-                                    <local:FZMaterial Color="{StaticResource GCM_Color_BrandTile}" />
-                                    <local:FZTextBlock Text="{Binding FH2Mod_Text_GridCarMenu_SelCount}"
-                                                       Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                                       FontSize="30"
-                                                       Color="{StaticResource A_Color_Header_Text}"
-                                                       Margin="24,4,24,6" />
-                                </Grid>
-                            </Grid>
                         </Grid>
 
                         <!-- Level 1: the game's own page (the car in big, its stats) -->
