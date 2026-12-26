@@ -14,6 +14,11 @@
             <Color x:Key="GCM_Color_FM4_StripBg">#FF1B1B1B</Color>
             <Color x:Key="GCM_Color_FM4_Tile">#CC2A2A2A</Color>
             <Color x:Key="GCM_Color_FM4_TileSel">#FF4D4D4D</Color>
+            <Color x:Key="GCM_Color_FM4_Divider">#FF4A4A4A</Color>
+            <Color x:Key="GCM_Color_FM4_Wall">#FFC6C6C6</Color>
+            <Color x:Key="GCM_Color_FM4_Floor">#FFA9A9A9</Color>
+            <Color x:Key="GCM_Color_FM4_CarTile">#FFBEBEBE</Color>
+            <Color x:Key="GCM_Color_FM4_CarTileSel">#FFF6F6F6</Color>
             <Color x:Key="GCM_Color_FM4_Glyph">#FFC9C9C9</Color>
             <Color x:Key="GCM_Color_BrandTile">#B8151515</Color>
             <Color x:Key="GCM_Color_SubText">#FF6A747D</Color>
@@ -50,7 +55,7 @@
                                     <local:FZMaterial x:Name="SelectedBg" Color="{StaticResource GCM_Color_FM4_TileSel}" Opacity="0" />
 
                                     <!-- The brand's logo; a star for the recommended cars; the steering wheel for the current car -->
-                                    <local:FZMaterial ImageSource="{Binding ManufacturerIcon}"
+                                    <local:FZMaterial ImageSource="{Binding ManufacturerIcon}" Stretch="Uniform"
                                                       Visibility="{Binding FH2Mod_Text_GridCarMenu_Brand, Converter={StaticResource GCM_StringVis}}"
                                                       Margin="40,26,40,26" />
                                     <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Star.png"
@@ -109,88 +114,72 @@
                 </Setter>
             </Style>
 
-            <!-- ===== The car row: the cars of one brand, white tiles as in the game's carousel ===== -->
+            <!-- ===== The car row (Forza Motorsport 4 style): light tiles, the selected one white with a red bar on the top ===== -->
             <Style x:Key="GCM_Style_ListBoxItem_RowTile" TargetType="{x:Type ListBoxItem}">
-                <Setter Property="Width" Value="288"/>
-                <Setter Property="Height" Value="190"/>
+                <Setter Property="Width" Value="330"/>
+                <Setter Property="Height" Value="186"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type ListBoxItem}">
                             <ControlTemplate.Resources>
-            <Storyboard x:Key="GCMR_SelectStory">
-                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" Storyboard.TargetName="ScaledContainer">
-                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.06"/>
-                </DoubleAnimationUsingKeyFrames>
-                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" Storyboard.TargetName="ScaledContainer">
-                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.06"/>
-                </DoubleAnimationUsingKeyFrames>
-                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Opacity)" Storyboard.TargetName="FocusHighlight">
-                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1"/>
-                </DoubleAnimationUsingKeyFrames>
-            </Storyboard>
-            <Storyboard x:Key="GCMR_DeselectStory">
-                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" Storyboard.TargetName="ScaledContainer">
-                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.0"/>
-                </DoubleAnimationUsingKeyFrames>
-                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" Storyboard.TargetName="ScaledContainer">
-                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="1.0"/>
-                </DoubleAnimationUsingKeyFrames>
-                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Opacity)" Storyboard.TargetName="FocusHighlight">
-                    <EasingDoubleKeyFrame KeyTime="0:0:0.15" Value="0"/>
-                </DoubleAnimationUsingKeyFrames>
-            </Storyboard>
+                                <Storyboard x:Key="GCMR_SelectStory">
+                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Opacity)" Storyboard.TargetName="SelectedBg">
+                                        <EasingDoubleKeyFrame KeyTime="0:0:0.1" Value="1"/>
+                                    </DoubleAnimationUsingKeyFrames>
+                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Opacity)" Storyboard.TargetName="FocusHighlight">
+                                        <EasingDoubleKeyFrame KeyTime="0:0:0.1" Value="1"/>
+                                    </DoubleAnimationUsingKeyFrames>
+                                </Storyboard>
+                                <Storyboard x:Key="GCMR_DeselectStory">
+                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Opacity)" Storyboard.TargetName="SelectedBg">
+                                        <EasingDoubleKeyFrame KeyTime="0:0:0.1" Value="0"/>
+                                    </DoubleAnimationUsingKeyFrames>
+                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Opacity)" Storyboard.TargetName="FocusHighlight">
+                                        <EasingDoubleKeyFrame KeyTime="0:0:0.1" Value="0"/>
+                                    </DoubleAnimationUsingKeyFrames>
+                                </Storyboard>
                             </ControlTemplate.Resources>
-                            <Canvas x:Name="OuterContainer" Width="286" Height="182" Margin="1,4,1,4">
-                                <Grid x:Name="ScaledContainer" Width="286" Height="182" RenderTransformOrigin="0.5,0.5" local:ZPanel.ZOffset="0" ClipToBounds="False">
-                                    <Grid.RenderTransform>
-                            <TransformGroup>
-                                <ScaleTransform/>
-                                <SkewTransform/>
-                                <RotateTransform/>
-                                <TranslateTransform/>
-                            </TransformGroup>
-                        </Grid.RenderTransform>
+                            <Canvas x:Name="OuterContainer" Width="328" Height="186" Margin="1,0,1,0">
+                                <Grid x:Name="ScaledContainer" Width="328" Height="186">
+                                    <local:FZMaterial Color="{StaticResource GCM_Color_FM4_CarTile}" />
+                                    <local:FZMaterial x:Name="SelectedBg" Color="{StaticResource GCM_Color_FM4_CarTileSel}" Opacity="0" />
 
-                                    <local:FZMaterial Style="{StaticResource A_Style_FZMaterial_Tile_Background}" />
+                                    <!-- The car (for the page's buttons, their icon) -->
+                                    <local:FZMaterial ImageSource="{Binding SmallThumbnail}"
+                                                      Height="130" Margin="0,18,0,0"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
 
-                                    <Grid>
-                                        <Grid>
-                                            <local:FZMaterial ImageSource="{Binding SmallThumbnail}"
-                                                              Height="146" Margin="0,8,0,0"
-                                                              HorizontalAlignment="Center" VerticalAlignment="Top"
-                                                              Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource A_Converter_CarThumb_Ratio}}" />
-                                        </Grid>
-
-                                        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal" Margin="0,0,6,9">
-                                    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Star.png"
-                                                      Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIcon}"
-                                                      Visibility="{Binding IsRecommended, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                                    <!-- In the garage -->
                                     <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Garage.png"
                                                       Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIcon}"
+                                                      HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,12,0,0"
                                                       Visibility="{Binding IsOwned, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
-                                    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Current.png"
-                                                      Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIcon}"
-                                                      Visibility="{Binding IsCurrent, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
-                                    <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_DLC.png"
-                                                      Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIcon}"
-                                                      Visibility="{Binding IsDLC, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
-                                </StackPanel>
-                                        <local:FZTextBlock Grid.Row="0" Text="{local:Loc CarFlow.IDS_PurchaseCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" Margin="12,0,12,8" VerticalAlignment="Bottom"
-                                           Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
-                        <local:FZTextBlock Grid.Row="0" Text="{local:Loc CarFlow.IDS_RentalCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" Margin="12,0,12,8" VerticalAlignment="Bottom"
-                                           Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
-                        <local:FZTextBlock Grid.Row="0" Text="{local:Loc CarFlow.IDS_AllCars}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
-                                           Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" Margin="12,0,12,8" VerticalAlignment="Bottom"
-                                           Visibility="{Binding IsAllCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
-                                    </Grid>
+                                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal" Margin="0,12,8,0">
+                                        <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Star.png"
+                                                          Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIcon}"
+                                                          Visibility="{Binding IsRecommended, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                                        <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_Current.png"
+                                                          Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIcon}"
+                                                          Visibility="{Binding IsCurrent, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                                        <local:FZMaterial ImageSource="/ForzaUI;component/Textures/Anthem/A_DLC.png"
+                                                          Style="{StaticResource A_Style_FZMaterial_CarSelectCarouselItem_StatusIcon}"
+                                                          Visibility="{Binding IsDLC, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                                    </StackPanel>
 
-                                    <Border x:Name="FocusHighlight" Opacity="0" BorderThickness="0,0,0,8" IsHitTestVisible="False">
-                                        <Border.BorderBrush>
-                                            <SolidColorBrush Color="{StaticResource A_Color_TileSelected_Background}" />
-                                        </Border.BorderBrush>
-                                    </Border>
+                                    <!-- The page's buttons: their text -->
+                                    <local:FZTextBlock Text="{local:Loc CarFlow.IDS_PurchaseCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                                       Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="12,0,12,8"
+                                                       Visibility="{Binding IsBuyCarButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                                    <local:FZTextBlock Text="{local:Loc CarFlow.IDS_RentalCar}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                                       Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="12,0,12,8"
+                                                       Visibility="{Binding IsRentalCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+                                    <local:FZTextBlock Text="{local:Loc CarFlow.IDS_AllCars}" Style="{StaticResource A_Style_FZTextBlock_Heading_Small}"
+                                                       Color="{StaticResource A_Color_Tile_Text}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="12,0,12,8"
+                                                       Visibility="{Binding IsAllCarsButton, Converter={StaticResource A_FZBooleanToVisibilityConverter}, FallbackValue={x:Static Visibility.Collapsed}}" />
+
+                                    <!-- The red bar on the top of the selected tile -->
+                                    <local:FZMaterial x:Name="FocusHighlight" Color="{StaticResource GCM_Color_FM4_Orange}" Height="5" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False" />
                                 </Grid>
                             </Canvas>
                             <ControlTemplate.Triggers>
@@ -215,9 +204,9 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type local:CommonListBox}">
-                            <Border Background="{x:Null}" Height="190" VerticalAlignment="Top">
+                            <Border Background="{x:Null}" Height="186" VerticalAlignment="Top">
                                 <ScrollViewer Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-                                    <local:VirtualizingTilePanel Margin="0" Height="190" ChildWidth="288" ChildHeight="190" IsItemsHost="True" />
+                                    <local:VirtualizingTilePanel Margin="0" Height="186" ChildWidth="330" ChildHeight="186" IsItemsHost="True" />
                                 </ScrollViewer>
                             </Border>
                         </ControlTemplate>

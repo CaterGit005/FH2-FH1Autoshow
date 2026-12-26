@@ -32,7 +32,7 @@ centre = '                        <Grid x:Name="CentreContent"'
 assert out.count(centre) == 1, "centre content not found"
 carousel = re.search(r'\n\n( *)<Grid KeyboardNavigation\.DirectionalNavigation="Contained">\n *<local:ItemsSelector x:Name="List".*?/>\n *</Grid>', out, re.S)
 assert carousel, "carousel not found"
-out = out[:carousel.start()] + "\n                        </Grid>\n\n" + row + out[carousel.end():]
+out = out[:carousel.start()] + "\n                        </Grid>" + out[carousel.end():]
 out = out.replace(centre, host + centre, 1)
 
 # The manufacturer select (level 0) is a layer of its own over the whole page, under the bars; the page's title (a tag
@@ -42,7 +42,7 @@ assert out.count(bars) == 1, "bars not found"
 out = out.replace(bars, fm4 + bars, 1)
 title = '<ContentControl x:Name="TitleBlock"'
 assert out.count(title) == 1, "title block not found"
-out = out.replace(title, title + '\n                                        Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis}}"', 1)
+out = out.replace(title, title + '\n                                        Visibility="Collapsed"', 1)
 
 # The stats toggle is on the right stick (the mod patches the page's bindings; its click toggles too): the help bar shows
 # the click (R3), which FH2 Mouse & Keyboard shows as its key for it.

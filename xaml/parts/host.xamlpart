@@ -10,5 +10,6 @@
                                                  Width="100" Height="100" HorizontalAlignment="Left" Opacity="0" Focusable="False" IsTabStop="False" />
                         </Grid>
 
-                        <!-- Level 1: the game's own page (the car in big, its stats) -->
-                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis}}">
+                        <!-- The game's own page (the car in big, its stats): kept, invisible. Its named parts are what the page works on (the stats toggle
+                             among them); the car select layer shows the same data and follows its stats panels -->
+                        <Grid Visibility="{Binding FH2Mod_Text_GridCarMenu_Level1, Converter={StaticResource GCM_StringVis}}" Opacity="0" IsHitTestVisible="False">

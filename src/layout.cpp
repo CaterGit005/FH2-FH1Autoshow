@@ -600,8 +600,8 @@ bool layout_reveal(int index) {
         const int col = g_slot[static_cast<size_t>(index)] / g_rows;
         const float x = col_x(col, cw);
         float to      = off;
-        if (g_brand_mode && g_level == 0) {
-            // The manufacturer select keeps the selected brand on the first slot of its strip, and the strip moves under it.
+        if (g_brand_mode) {
+            // Manufacturer select and car select keep the selected tile on the first slot of their strip, and the strip moves under it.
             if (std::fabs(x - off) <= 0.5f) return false;
             to = x;
         } else if (x < off - 0.5f) {
